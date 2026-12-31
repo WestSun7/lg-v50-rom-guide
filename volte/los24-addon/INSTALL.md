@@ -4,7 +4,7 @@
 
 대상: LM-V500N, pipecitooficial LineageOS 24.0(2026-12-30), PityKernel v1.4.
 
-위 조합에서 KT 알뜰폰 유심으로 설치, 부팅, VoLTE 등록까지 확인했습니다(2026-12-31). 제거 zip과 다른 통신사는 시험하지 않았습니다.
+위 조합에서 KT 알뜰폰 유심으로 설치, 부팅, VoLTE 등록, 통화를 확인했습니다(2026-12-31). 문자는 오지 않으며 원인을 찾고 있습니다. 제거 zip과 다른 통신사는 시험하지 않았습니다.
 
 - `v50-volte-los24-install.zip`: 설치
 - `v50-volte-los24-uninstall.zip`: 제거

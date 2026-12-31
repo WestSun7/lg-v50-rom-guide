@@ -11,7 +11,7 @@
 | 기기 | LM-V500N |
 | ROM | pipecitooficial의 LineageOS 24.0, 2026-12-30 빌드 (XDA 스레드 4815583). 부팅됨 |
 | 커널 | PityKernel v1.4 (4.14.357), KernelSU-Next 3.4.2 |
-| VoLTE | [volte/los24-addon](../volte/los24-addon/README.md). KT 알뜰폰 LTE에서 등록 성공. 사용자가 잘 된다고 함. 항목별 통화 기록은 아직 없음 |
+| VoLTE | [volte/los24-addon](../volte/los24-addon/README.md). KT 알뜰폰 LTE에서 등록과 통화 됨. **문자가 오지 않음**, 원인 확인 중. 발신·수신을 나눈 기록은 아직 없음 |
 
 알아낸 것:
 

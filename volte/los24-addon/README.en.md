@@ -17,7 +17,7 @@ One combination only: LM-V500N, LineageOS 24.0 by pipecitooficial (2026-12-30), 
 
 | Carrier | This zip | Upstream app on LineageOS 22.2 |
 |---|---|---|
-| KT (MVNO) | Installs, boots, registers for VoLTE on LTE. The user reports it works well; no itemised call test results yet | No record |
+| KT (MVNO) | Installs, boots, registers for VoLTE, and calls work. **Text messages do not arrive** (being looked into). Outgoing and incoming calls have not been recorded separately yet | No record |
 | LG U+ | Not tested | Calls and SMS worked |
 | SKT | Not tested | Registered, but outgoing calls were refused |
 
@@ -25,6 +25,7 @@ The app also carries settings for carriers outside Korea. None of them has been 
 
 ## Before you install
 
+- **Text messages do not arrive on the KT MVNO SIM tested.** The cause is being looked into. Hold off if you rely on verification codes by SMS.
 - **Emergency calls may not connect.** The app does not handle them. Keep another phone at hand, and never test with an emergency number.
 - It only suits **ROMs signed with AOSP's public test keys**, not official LineageOS or ROMs signed with their own keys. Anyone can sign with those keys, so such ROMs are less secure.
 - It is built for Android 17 (SDK 37) and refuses older versions.
@@ -82,7 +83,7 @@ Troubleshooting and the list of changed files are in [INSTALL.en.md](INSTALL.en.
 5. **Turning VoLTE on.** Two overlays make this the default IMS app and mark the device as VoLTE capable. The app itself switches on the carrier setting that allows VoLTE when it runs.
 6. **Installing from recovery.** PityKernel v1.4 on the phone tested does not run KernelSU modules at boot, so the zip writes to the system partitions directly instead. That is also why no root is needed ([0004](../patches/v50-ims/0004-Package-for-LineageOS-24-as-a-recovery-add-on.patch)).
 
-**Result.** The app authenticated to KT's server with the SIM (AKAv1-MD5), set up an encrypted connection (IPsec) and registered. KT's APN and the kernel's IPsec support were already there and were used as they are.
+**Result.** The app authenticated to KT's server with the SIM (AKAv1-MD5), set up an encrypted connection (IPsec) and registered, and calls work. Text messages not arriving is still unsolved. KT's APN and the kernel's IPsec support were already there and were used as they are.
 
 Carrier differences and the options we ruled out are in [docs/05-volte.md](../../docs/05-volte.md) (Korean).
 

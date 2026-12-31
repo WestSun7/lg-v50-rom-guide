@@ -4,7 +4,7 @@
 
 For: LM-V500N, LineageOS 24.0 by pipecitooficial (2026-12-30), PityKernel v1.4.
 
-With that setup and a KT MVNO SIM, installing, booting and VoLTE registration were confirmed (2026-12-31). The uninstall zip and other carriers have not been tested.
+With that setup and a KT MVNO SIM, installing, booting, VoLTE registration and calls were confirmed (2026-12-31). Text messages do not arrive; the cause is being looked into. The uninstall zip and other carriers have not been tested.
 
 - `v50-volte-los24-install.zip`: install
 - `v50-volte-los24-uninstall.zip`: uninstall
