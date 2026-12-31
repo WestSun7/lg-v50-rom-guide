@@ -8,7 +8,7 @@ A zip that adds VoLTE to LineageOS 24.0 on the LM-V500N. Calls and texts work ov
 
 - **[How to install](volte/los24-addon/README.en.md#install)**, [how it was solved](volte/los24-addon/README.en.md#how-it-was-solved)
 - [Download the install zip](https://github.com/WestSun7/lg-v50-rom-guide/releases/download/volte-los24-a17.4/v50-volte-los24-a17.4-install.zip) / [Download the uninstall zip](https://github.com/WestSun7/lg-v50-rom-guide/releases/download/volte-los24-a17.4/v50-volte-los24-a17.4-uninstall.zip)
-- [Release page](https://github.com/WestSun7/lg-v50-rom-guide/releases/tag/volte-los24-a17.4) (test build), [modified source](https://github.com/WestSun7/joan-volte-lineage), [test results](volte/los24-addon/README.en.md), [credits and licence](volte/NOTICE.md)
+- [Release page](https://github.com/WestSun7/lg-v50-rom-guide/releases/tag/volte-los24-a17.4) (test build), [modified source](https://github.com/WestSun7/lg-v50-volte), [test results](volte/los24-addon/README.en.md), [credits and licence](volte/NOTICE.md)
 
 ## About this repository
 

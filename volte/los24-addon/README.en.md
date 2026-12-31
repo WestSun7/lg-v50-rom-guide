@@ -11,7 +11,7 @@ Recovery zip that adds VoLTE to LineageOS 24.0 on the LG V50 ThinQ (LM-V500N). N
 | How to install | **[Steps below](#install)** |
 | Checksums | [SHA256SUMS](https://github.com/WestSun7/lg-v50-rom-guide/releases/download/volte-los24-a17.4/SHA256SUMS) |
 | Release | [volte-los24-a17.4](https://github.com/WestSun7/lg-v50-rom-guide/releases/tag/volte-los24-a17.4) (test build) |
-| Modified source | [WestSun7/joan-volte-lineage](https://github.com/WestSun7/joan-volte-lineage) |
+| Modified source | [WestSun7/lg-v50-volte](https://github.com/WestSun7/lg-v50-volte) |
 
 ## What has been tested (2026-12-31)
 
@@ -129,4 +129,4 @@ Install it straight over an older version. You can remove the setting for texts 
 
 ## Credits and licence
 
-Based on [b1ink301/joan-volte-lineage](https://github.com/b1ink301/joan-volte-lineage) (original work by [ShapeShifter499](https://github.com/ShapeShifter499/joan-volte-lineage)), adapted for Android 17. Apache-2.0. See [NOTICE](../NOTICE.md) for what was changed and [patches](../patches/v50-ims) for the source changes. The source with every patch applied is in [WestSun7/joan-volte-lineage](https://github.com/WestSun7/joan-volte-lineage). You install it at your own risk.
+Based on [b1ink301/joan-volte-lineage](https://github.com/b1ink301/joan-volte-lineage) (original work by [ShapeShifter499](https://github.com/ShapeShifter499/joan-volte-lineage)), adapted for Android 17. Apache-2.0. See [NOTICE](../NOTICE.md) for what was changed and [patches](../patches/v50-ims) for the source changes. The source with every patch applied is in [WestSun7/lg-v50-volte](https://github.com/WestSun7/lg-v50-volte). You install it at your own risk.
