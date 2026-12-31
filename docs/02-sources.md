@@ -44,7 +44,8 @@ rainbowdashh의 `android_device_lge_flashlmdd`는 공개돼 있지 않은 것으
 
 | 저장소 | 브랜치 | 커밋 | 용도 |
 |---|---|---|---|
-| [b1ink301/joan-volte-lineage](https://github.com/b1ink301/joan-volte-lineage) | `v50-korea` | `d2802993e668` | 채택. Apache-2.0 |
+| [WestSun7/lg-v50-volte](https://github.com/WestSun7/lg-v50-volte) | 태그 `a17.4` | `2051b8e6fb50` | **지금 쓰는 소스.** 아래를 V50과 Android 17에 맞게 고침 |
+| [b1ink301/joan-volte-lineage](https://github.com/b1ink301/joan-volte-lineage) | `v50-korea` | `d2802993e668` | 원본. Apache-2.0 |
 | [LineageOS generic-ims](https://github.com/LineageOS/android_hardware_lineage_generic-ims) | `lineage-24.0` | `12db0c061efb` | 예비안 |
 | [Korean-LG-Universal-IMS](https://github.com/leodroid99/Korean-LG-Universal-IMS) | `main` | `49fb49a` | 참고. Android 11~16용, 라이선스 불명확 |
 | [V50-IMS-VoLTE](https://github.com/xfy25/V50-IMS-VoLTE) | `main` | `d2547a7` | 참고. Android 14 전용, APatch 필요 |
@@ -52,4 +53,5 @@ rainbowdashh의 `android_device_lge_flashlmdd`는 공개돼 있지 않은 것으
 ## 읽을거리
 
 - [LineageOS 빌드 안내](https://wiki.lineageos.org/devices/flashlmdd/build/), [설치 안내](https://wiki.lineageos.org/devices/flashlmdd/install/)
+- [LineageOS 24.0 비공식 ROM 글](https://xdaforums.com/t/rom-unofficial-17-flashlmdd-lineageos-24-0-hotfix-2026-12-30-lg-v50-thinq-5g.4815583/) (지금 쓰는 ROM)
 - [LineageOS 23.2 비공식 ROM 글](https://xdaforums.com/t/rom-unofficial-16-flashlmdd-lineageos-23-2-lg-v50-thinq-5g-2026-12-23.4814245/), [PityKernel 글](https://xdaforums.com/t/kernel-4-14-355-openela-flashlmdd-pitykernel-for-lg-v50-thinq-lineageos-22-2-v1-1.4812773/)

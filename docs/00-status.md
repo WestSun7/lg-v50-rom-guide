@@ -2,7 +2,7 @@
 
 기준: 2026-12-31. 이 표가 다른 문서와 다르면 이 표가 최신입니다.
 
-**자체 ROM과 커널 제작은 중단했습니다.** 이미 나온 LineageOS 24.0이 있어 그것을 쓰고, VoLTE는 오픈소스 앱을 고쳐 추가했습니다. 기기 주인이 다시 시작하자고 할 때까지 자체 빌드를 이어서 하지 마세요.
+**자체 ROM과 커널 제작은 멈춘 상태입니다.** 계획은 아래에 그대로 두었습니다. 이미 나온 LineageOS 24.0이 있어 그것을 쓰고, VoLTE는 오픈소스 앱을 고쳐 추가했습니다. 기기 주인이 다시 시작하자고 할 때까지 자체 빌드를 이어서 하지 마세요.
 
 ## 지금 쓰는 구성 [실기기, 2026-12-31]
 
@@ -11,15 +11,10 @@
 | 기기 | LM-V500N |
 | ROM | pipecitooficial의 LineageOS 24.0, 2026-12-30 빌드 (XDA 스레드 4815583). 부팅됨 |
 | 커널 | PityKernel v1.4 (4.14.357), KernelSU-Next 3.4.2 |
-| VoLTE | [volte/los24-addon](../volte/los24-addon/README.md) a17.4. KT 알뜰폰 LTE에서 통화, 문자, MMS 됨. LG U+, SKT, 다른 KT 회선, 블루투스, 제거 zip은 시험 전 |
+| VoLTE | [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte) a17.4 ([설치 방법](https://github.com/WestSun7/lg-v50-volte#설치)). KT 알뜰폰 LTE에서 통화, 문자, MMS 됨. 시험 항목과 남은 문제는 그 저장소의 README가 기준 |
+| 구글 앱 | 없음 |
 
-알아낸 것:
-
-- ROM의 커널과 PityKernel v1.4 모두 EROFS가 꺼져 있습니다. MindTheGapps 17.0.0은 Play 서비스를 EROFS로 넣기 때문에 Play 서비스가 빠지고 초기 설정이 멈췄습니다. 개발자는 다음 버전에서 EROFS를 켜겠다고 했습니다.
-- PityKernel v1.4 zip은 리커버리가 `/data`를 해제한 상태에서 실행돼, APK와 boot 백업이 저장되지 않았습니다. 개발자가 문제를 확인했고 수정판을 예고했습니다.
-- PityKernel v1.4에서는 부팅 때 `ksud`가 실행되지 않아 KernelSU 모듈과 `service.d` 스크립트가 동작하지 않았습니다. 정확한 원인은 모릅니다.
-- 이 ROM은 AOSP 공개 테스트 키로 서명된 `userdebug` 빌드입니다.
-- 이 ROM에는 `android.hardware.radio-service.lge`가 없어 신호 막대가 1칸으로만 보입니다. 실제 신호는 좋았습니다(RSRP -85 dBm). VoLTE zip을 넣기 전에도 막대가 비어 있었습니다. 기기 주인이 고치지 않고 두기로 했습니다.
+이 ROM은 AOSP 공개 테스트 키로 서명된 `userdebug` 빌드입니다. 이 구성에서 겪은 문제(EROFS, PityKernel zip, `ksud`, 신호 막대, 3G)는 [09](09-known-issues.md)에 있습니다.
 
 ## 자체 제작이 멈춘 지점
 
@@ -30,7 +25,7 @@
 | 커널 24.0용 백포트 | 중단. 백포트 일부를 넣은 커널이 컴파일됨(KernelSU와 defconfig 변경 전). 부팅은 미확인 |
 | KernelSU-Next, SUSFS | 소스만 받음. 아직 합치지 않음 |
 | 매니저 앱 | 시작 전 |
-| VoLTE 앱 Android 17 수정 | 완료. 위의 추가 zip으로 사용 중. ROM에 넣어 함께 빌드하는 방법은 미확인 |
+| VoLTE 앱 Android 17 수정 | 완료. 추가 zip으로 사용 중. ROM에 넣어 함께 빌드하는 방법은 미확인 |
 | 자체 ROM 전체 빌드와 부팅, 은행 앱, 화면 랙 확인 | 안 함 |
 
 ## 자체 제작을 다시 시작할 때의 순서
@@ -45,8 +40,8 @@
 ## 아직 정하지 않았거나 모르는 것
 
 - 이 zip으로 SKT와 LG U+에서 VoLTE가 되는지. 목표는 세 통신사 모두입니다.
-- 부팅 뒤 한 번 3G에 붙어 VoLTE가 등록되지 않은 원인. 비행기 모드를 켰다 끄자 해결됐습니다.
-- VoLTE 제거 zip이 제대로 동작하는지. a17.2부터 제거 결과 확인과 로그 저장을 넣었지만 실행해 본 적은 없습니다.
+- 부팅 뒤 3G에 붙는 원인과 `ksud`가 부팅 때 실행되지 않는 원인 ([09](09-known-issues.md)).
+- VoLTE 제거 zip이 제대로 동작하는지. 실행해 본 적이 없습니다.
 - SUSFS를 어느 버전으로 넣을지 ([03](03-kernel.md#kernelsu-next와-susfs)).
 - 매니저 앱의 이름과 패키지명.
 - 23.2에서 화면이 느린 실제 원인.

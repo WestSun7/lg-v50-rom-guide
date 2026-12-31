@@ -2,45 +2,83 @@
 
 [한국어](README.md) | **English**
 
-## VoLTE add-on
+Everything we know about running LineageOS 24.0 on the LG V50 ThinQ (`flashlmdd`): a VoLTE add-on, known issues, and technical notes for the AI or developer who builds the next version. Current as of 2026-12-31.
 
-A zip that adds VoLTE to LineageOS 24.0 on the LM-V500N. Calls, texts and picture messages (MMS) work over LTE on a KT MVNO SIM. LG U+ and SKT are untested. **Read the [warnings](volte/los24-addon/README.en.md#before-you-install) before downloading. Emergency calls may not connect.**
+## Install VoLTE
 
-- **[How to install](volte/los24-addon/README.en.md#install)**, [how it was solved](volte/los24-addon/README.en.md#how-it-was-solved)
-- [Download the install zip](https://github.com/WestSun7/lg-v50-rom-guide/releases/download/volte-los24-a17.4/v50-volte-los24-a17.4-install.zip) / [Download the uninstall zip](https://github.com/WestSun7/lg-v50-rom-guide/releases/download/volte-los24-a17.4/v50-volte-los24-a17.4-uninstall.zip)
-- [Release page](https://github.com/WestSun7/lg-v50-rom-guide/releases/tag/volte-los24-a17.4) (test build), [modified source](https://github.com/WestSun7/lg-v50-volte), [test results](volte/los24-addon/README.en.md), [credits and licence](volte/NOTICE.md)
+A zip that makes calls and texts work on an LM-V500N running LineageOS 24.0. No root needed.
 
-## About this repository
+1. **[Download](https://github.com/WestSun7/lg-v50-volte/releases/tag/a17.4)**
+2. **[Install steps](https://github.com/WestSun7/lg-v50-volte/blob/main/README.en.md#install)**
+3. If it does not work, [what to try for each symptom](volte/los24-addon/INSTALL.en.md)
 
-Notes for building custom ROMs and kernels for the LG V50 ThinQ (`flashlmdd`, LM-V500N / LM-V500EM), written mainly so that an AI such as Claude, Gemini or ChatGPT can pick up the work without repeating the research. The date is 2026-12-31 and the target is LineageOS 24.0 (Android 17).
+## Other tasks
 
-**Our own ROM and kernel builds are stopped and have never been booted.** The phone currently runs a LineageOS 24.0 build made by another developer.
+| You want to | Go to |
+|---|---|
+| Install the ROM | Follow the steps in the [ROM developer's XDA thread](https://xdaforums.com/t/rom-unofficial-17-flashlmdd-lineageos-24-0-hotfix-2026-12-30-lg-v50-thinq-5g.4815583/), after reading the [known issues](#known-issues) |
+| See the VoLTE source and test results | [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte/blob/main/README.en.md) |
+| See how VoLTE was solved | [How it was solved](volte/los24-addon/README.en.md#how-it-was-solved) |
+| Hand ROM or kernel work to an AI | Paste [the prompt below](#handing-work-to-an-ai) |
 
-To hand work to an AI, start with:
+## What works now
 
-> Read AGENTS.md in https://github.com/WestSun7/lg-v50-rom-guide first, then continue from docs/00-status.md.
+Checked on one phone with one KT MVNO line.
 
-## What each part is built from
+| Feature | Status |
+|---|---|
+| LineageOS 24.0 boots, LTE data | Works |
+| VoLTE calls, texts, picture messages (MMS) | Work on KT. SKT and LG U+ are untested |
+| Emergency calls | **May not connect.** The VoLTE app does not handle them. Never test with an emergency number |
+| Google apps | MindTheGapps 17.0.0 has a problem on this ROM (see below) |
+| Banking apps, Bluetooth calls, fingerprint, camera | No record |
 
-| Part | Base | Added |
-|---|---|---|
-| ROM | LineageOS `lineage-24.0` | V50 device trees ported from 22.2, TheMuppets blobs |
-| Kernel | Linux 4.14.357 OpenELA for the V50 (`rainbowdashh`, `lineage-23.2`) | Backports from LineageOS SM8150 24.0 kernels, KernelSU-Next `legacy`, SUSFS |
-| Manager app | Our own (not started) | Root permission control, SUSFS settings |
-| VoLTE | `b1ink301/joan-volte-lineage`, `v50-korea` | Four patches for Android 17 |
+Test setup: LM-V500N, [unofficial LineageOS 24.0, 2026-12-30 hotfix](https://xdaforums.com/t/rom-unofficial-17-flashlmdd-lineageos-24-0-hotfix-2026-12-30-lg-v50-thinq-5g.4815583/) by pipecitooficial (Android 17), [PityKernel v1.4](https://github.com/pipeprogamer89/PityKernel) (`4.14.357`), KernelSU-Next 3.4.2, VoLTE app a17.4. The full list is in [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte/blob/main/README.en.md).
 
-## Documents (in Korean)
+## Known issues
 
-- [00 Current status and next steps](docs/00-status.md)
-- [01 Device facts](docs/01-device.md)
-- [02 Source repositories and commits](docs/02-sources.md)
-- [03 Kernel](docs/03-kernel.md)
-- [04 ROM porting and building](docs/04-rom-port.md)
-- [05 VoLTE](docs/05-volte.md)
-- [06 Slow, 30Hz-like animations](docs/06-display-lag.md)
-- [07 Root hiding, banking apps, manager app](docs/07-root-banking.md)
-- [08 Moving to a new Android version](docs/08-new-version.md)
+Android 17 runs on the V50 thanks to the developers of this ROM and its kernel. We met the issues below on the 2026-12-30 ROM and PityKernel v1.4. The developer plans to fix some of them in the next versions.
 
-Ready-to-use files are in [manifests/](manifests), [scripts/](scripts) and [volte/](volte).
+- **Setup can hang after installing MindTheGapps 17.0.0.** The kernel has EROFS turned off, so Play services goes missing. It is due to be turned on in the next version.
+- **The manager apps may be missing after installing the PityKernel v1.4 zip.** The files it writes to `/data` are not kept. A fixed zip has been announced.
+- **KernelSU modules do not run at boot on PityKernel v1.4.**
+- **The signal icon stays at one bar.** Only the display is wrong; the real signal was good.
+- **The phone sometimes comes up on 3G after a boot.** VoLTE does not work until it returns to LTE. Turning airplane mode on and off fixed it.
 
-You flash at your own risk. This is unofficial and not affiliated with LG, LineageOS or any carrier. Linked projects have their own licences.
+Causes and checks are in [09 Known issues](docs/09-known-issues.md) (Korean).
+
+## Handing work to an AI
+
+> Read AGENTS.md in https://github.com/WestSun7/lg-v50-rom-guide first, check the current state in docs/00-status.md, then start the work.
+
+Our own ROM and kernel builds are **paused** and have never been booted. The plans and research are kept as they were, for restarting the work or building a later version such as LineageOS 24.2 or 25.
+
+### Plan for our own builds
+
+| Part | Base | Added | Details |
+|---|---|---|---|
+| ROM | LineageOS `lineage-24.0` | V50 device trees ported from 22.2, TheMuppets blobs | [04](docs/04-rom-port.md) |
+| Kernel | Linux 4.14.357 OpenELA for the V50 (`rainbowdashh`, `lineage-23.2`) | Backports from LineageOS SM8150 24.0 kernels, KernelSU-Next `legacy`, SUSFS | [03](docs/03-kernel.md) |
+| Manager app | Our own | Root permission control, SUSFS settings | [07](docs/07-root-banking.md) |
+| VoLTE | [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte) (done, in use) | | [05](docs/05-volte.md) |
+
+### Documents (in Korean)
+
+| Document | Contents |
+|---|---|
+| [00 Current status](docs/00-status.md) | Setup in use, stopped work, how to restart |
+| [01 Device](docs/01-device.md) | Hardware, partitions, bootloader |
+| [02 Sources and commits](docs/02-sources.md) | Repositories, branches, commits checked |
+| [03 Kernel](docs/03-kernel.md) | What Android 17 needs, backports, KernelSU, SUSFS |
+| [04 ROM port](docs/04-rom-port.md) | Device tree changes, blobs, building |
+| [05 VoLTE](docs/05-volte.md) | How it works, problems fixed on KT, carrier differences |
+| [06 Slow display](docs/06-display-lag.md) | Candidates for the 30Hz-like lag, how to measure |
+| [07 Root and banking apps](docs/07-root-banking.md) | Limits of root hiding, manager app plan |
+| [08 Moving to a new version](docs/08-new-version.md) | What to check first for 24.2 or 25 |
+| [09 Known issues](docs/09-known-issues.md) | Problems met on the ROM and kernel in use |
+
+Files used for building are in [manifests/](manifests), [scripts/](scripts) and [volte/](volte).
+
+## Notice
+
+You flash at your own risk. This is unofficial and not affiliated with LG, LineageOS or any carrier. Linked projects have their own licences. Credits and licence for the VoLTE files are in [NOTICE](volte/NOTICE.md).

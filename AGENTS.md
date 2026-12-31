@@ -1,11 +1,11 @@
 # AI 작업 지침: LG V50 ThinQ (flashlmdd) 커스텀 ROM
 
-이 저장소는 V50용 ROM, 커널, 매니저 앱, VoLTE를 만들 때 조사를 처음부터 반복하지 않기 위한 문서입니다. 소스 코드 저장소가 아닙니다.
+이 저장소는 V50용 ROM, 커널, 매니저 앱, VoLTE를 만들 때 조사를 처음부터 반복하지 않기 위한 문서입니다. ROM과 커널의 소스는 없습니다. VoLTE 소스는 [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte)에 있습니다.
 
 ## 시작 순서
 
 1. [docs/00-status.md](docs/00-status.md)에서 어디까지 됐는지 확인합니다.
-2. 맡은 작업의 문서를 읽습니다. 커널 03, ROM 04, VoLTE 05, 화면 랙 06, 은행 앱·매니저 07.
+2. 맡은 작업의 문서를 읽습니다. 커널 03, ROM 04, VoLTE 05, 화면 랙 06, 은행 앱·매니저 07, 지금 쓰는 ROM의 문제 09.
 3. 새 안드로이드 버전이면 [docs/08-new-version.md](docs/08-new-version.md)부터 합니다.
 4. 브랜치와 커밋은 계속 바뀝니다. `git ls-remote`로 다시 확인한 뒤 작업합니다.
 
@@ -23,7 +23,7 @@
 
 ## 지켜야 할 것
 
-- 자체 ROM과 커널 제작은 중단된 상태입니다. 기기 주인이 다시 시작하자고 할 때만 이어서 합니다.
+- 자체 ROM과 커널 제작은 멈춘 상태입니다. 계획 문서는 지우거나 줄이지 말고 그대로 둡니다. 기기 주인이 다시 시작하자고 할 때만 이어서 합니다.
 - 자체 커널을 만들 때 PityKernel은 **참고만** 합니다. 코드나 브랜치를 복사하지 않습니다.
 - VoLTE 앱(`org.joan.ims`)과 LineageOS `generic-ims`를 함께 넣지 않습니다.
 - LG 순정용 VoLTE zip(`/OP` 파티션을 고치는 것)을 LineageOS에 플래시하지 않습니다.
@@ -33,4 +33,8 @@
 
 ## 작업이 끝나면
 
-`docs/00-status.md`와 해당 문서를 고칩니다. `README.md`와 `volte/los24-addon/`은 한국어와 영어 문서를 함께 고칩니다. 설치 순서는 `volte/los24-addon/`의 README와 INSTALL 두 곳에 있으니 같이 고칩니다. zip을 바꾸면 새 태그로 GitHub 릴리스를 만들고 내려받기 링크를 바꿉니다. 실패한 시도도 이유와 함께 남깁니다.
+- `docs/00-status.md`와 해당 문서를 고칩니다. ROM과 커널의 문제는 `docs/09-known-issues.md`에 적습니다.
+- `README.md`와 `volte/los24-addon/`의 문서는 영어판도 함께 고칩니다.
+- VoLTE의 소스, 릴리스, 설치 방법, 시험 결과는 `lg-v50-volte`에만 두고 여기서는 연결합니다. 증상별 대처(`volte/los24-addon/INSTALL.md`)와 KT에서 알아낸 것(`docs/05-volte.md`)은 여기에 둡니다.
+- 새 VoLTE zip을 내면 릴리스 링크와 `manifests/v50-ims.xml`의 태그를 바꿉니다.
+- 실패한 시도도 이유와 함께 남깁니다.

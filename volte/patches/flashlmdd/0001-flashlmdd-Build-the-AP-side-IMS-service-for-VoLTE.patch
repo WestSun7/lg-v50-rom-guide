@@ -22,7 +22,7 @@ index aaed597..a8d751e 100644
      $(LOCAL_PATH)/audio/mixer_paths_tavil.xml:$(TARGET_COPY_OUT_VENDOR)/etc/mixer_paths_tavil.xml
  
 +# IMS (VoLTE)
-+$(call inherit-product, vendor/lge/v50-ims/joan-ims.mk)
++$(call inherit-product, vendor/lge/joan-ims/joan-ims.mk)
 +
  # Keylayout
  PRODUCT_COPY_FILES += \

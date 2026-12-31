@@ -4,6 +4,8 @@
 
 ## 1. 기존 작업이 있는지
 
+이미 나온 비공식 ROM이 있는지 XDA에서 먼저 찾습니다. 24.0도 그렇게 찾은 ROM을 쓰고 있습니다. 있으면 [09](09-known-issues.md)의 문제가 남아 있는지 확인합니다.
+
 ```bash
 for r in LineageOS/android_device_lge_flashlmdd LineageOS/android_device_lge_sm8150-common \
          LineageOS/android_kernel_lge_sm8150 LineageOS/android_hardware_lge \
@@ -36,7 +38,7 @@ FCM 7이 사라지거나 `kver_override`가 없어지면 LineageOS가 옛 기기
 2. V50 트리에 필요한 것만 커밋 단위로 옮깁니다.
 3. 커널도 같은 방법으로 비교합니다 ([03](03-kernel.md#백포트-cherry-pick-방법)).
 4. `hardware/lge`의 HAL 이름이 바뀌었는지 봅니다.
-5. VoLTE 앱을 새 `android.telephony.ims` API로 컴파일해 봅니다.
+5. VoLTE 앱([lg-v50-volte](https://github.com/WestSun7/lg-v50-volte))을 새 `android.telephony.ims` API로 컴파일해 봅니다. 추가 zip은 ROM의 서명 키와 SDK 버전도 맞아야 합니다.
 6. `m nothing`으로 설정 오류를 먼저 없애고, `bacon`을 빌드하고, 루트 없이 부팅합니다.
 
 ## 4. 기록

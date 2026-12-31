@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 사용법: apply.sh <LineageOS 소스 최상위 폴더>
-# repo sync 뒤에 실행합니다. 이미 적용된 패치는 건너뜁니다.
+# manifests/v50-ims.xml을 넣고 repo sync한 뒤에 실행합니다. 이미 적용된 패치는 건너뜁니다.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 top=$(cd "${1:?LineageOS 소스 폴더를 지정하세요}" && pwd)
@@ -19,6 +19,5 @@ apply() { # <패치 폴더> <프로젝트 경로>
     done
 }
 
-apply v50-ims   vendor/lge/v50-ims
 apply flashlmdd device/lge/flashlmdd
 echo "완료"

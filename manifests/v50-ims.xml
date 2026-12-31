@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- .repo/local_manifests/ 에 복사하세요. -->
+<!-- .repo/local_manifests/ 에 복사하세요. VoLTE 앱 소스이며, 태그 a17.4가 폰에서 시험한 버전입니다. -->
 <manifest>
-  <remote name="b1ink301" fetch="https://github.com/" />
-  <project path="vendor/lge/v50-ims" name="b1ink301/joan-volte-lineage"
-           remote="b1ink301" upstream="v50-korea" dest-branch="v50-korea"
-           revision="d2802993e668ea1e40a4c721efa544117b3c8e11" />
+  <project path="vendor/lge/joan-ims" name="WestSun7/lg-v50-volte" remote="github" revision="refs/tags/a17.4" />
 </manifest>

@@ -1,5 +1,7 @@
 # 03. 커널
 
+> **자체 제작은 2026-12-31부터 멈춘 상태입니다.** 아래 계획은 그대로 둔 것이며, 지금 쓰는 구성은 [00](00-status.md)에 있습니다.
+
 ## 무엇으로 만드나
 
 | 항목 | 선택 |
@@ -51,6 +53,7 @@ PityKernel은 참고만 하고 코드를 복사하지 않습니다.
 | `CONFIG_NET_ACT_BPF` | 없음 | `y` | 〃 |
 | `CONFIG_RD_LZ4` | 꺼짐 | `y` | 〃 |
 | `CONFIG_ANDROID_LOW_MEMORY_KILLER` | `y` | 끔 | 〃. PSI를 쓰는 사용자 공간 lmkd로 대체 |
+| `CONFIG_EROFS_FS` | 꺼짐 | `y` | MindTheGapps 17.0.0의 Play 서비스가 EROFS 이미지 ([09](09-known-issues.md#erofs와-mindthegapps)) |
 | `CONFIG_TMPFS_XATTR` | 없음 | `y` | SUSFS와 모듈 마운트 **[조사]** |
 | `CONFIG_IOMMU_DEBUG`, `CONFIG_IOMMU_DEBUG_TRACKING` | `y` | 끔 | 디버그 부하 |
 
@@ -72,7 +75,7 @@ KERNEL_SRC=kernel CLANG_DIR=/path/to/clang-r547379 ./scripts/build-kernel.sh
 
 [build-kernel.sh](../scripts/build-kernel.sh)는 실제 작업에 쓰는 스크립트에서 PC별 경로를 뺀 것입니다. 이렇게 바꾼 뒤에는 문법 검사만 했습니다. 원래 스크립트로는 2026-12-31에 아래 상태의 소스가 `Image.gz dtbs modules`까지 오류 없이 끝났습니다.
 
-- 출발점: 23.2 `3f945568a28c` + 24.0 참고 커널에서 고른 커밋(정리 중이며 아직 공개하지 않음)
+- 출발점: 23.2 `3f945568a28c` + 24.0 참고 커널에서 고른 커밋(정리를 마치지 않아 공개하지 않음)
 - KernelSU, SUSFS, defconfig 변경은 아직 없음
 - 부팅은 시험하지 않음
 
@@ -123,4 +126,5 @@ ROM과 함께 빌드하면 모듈도 같이 만들어지므로 이 문제는 없
 
 - 현재 슬롯의 `boot`를 백업하고, ramdisk와 보안 패치 날짜는 그대로 둔 채 `Image.gz`와 DTB만 바꿉니다(AnyKernel3 방식).
 - 리커버리가 `boot` 안에 있으므로 ramdisk를 지우면 리커버리도 사라집니다.
+- 리커버리는 zip을 실행하기 전에 `/data`를 해제할 수 있습니다. `/data`에 파일을 넣지 않거나, 마운트를 확인합니다 ([09](09-known-issues.md#pitykernel-zip의-data-파일)).
 - `super`, `persist`, 모뎀, `metadata`, `userdata`는 건드리지 않습니다.

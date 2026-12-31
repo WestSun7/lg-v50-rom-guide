@@ -1,8 +1,8 @@
 # 05. VoLTE
 
-목표는 SKT, KT, LG U+에서 모두 통화가 되는 것입니다. 2026-12-31 현재 KT 알뜰폰은 LineageOS 24.0에서 통화와 문자가 확인됐고, 나머지는 24.0에서 시험하지 않았습니다.
+목표는 SKT, KT, LG U+에서 모두 통화가 되는 것입니다. 2026-12-31 현재 KT 알뜰폰은 LineageOS 24.0에서 통화, 문자, MMS가 확인됐고, 나머지는 24.0에서 시험하지 않았습니다.
 
-바로 설치하려면 [추가 zip](../volte/los24-addon/README.md)을 쓰세요. 아래는 원리와 직접 빌드하는 방법입니다.
+바로 설치하려면 [설치 방법](https://github.com/WestSun7/lg-v50-volte#설치)을 보세요. 소스, 시험 결과, 바뀐 파일은 [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte)가 기준입니다. 여기에는 원리, KT에서 알아낸 것, 통신사별 차이를 적습니다.
 
 ## 왜 LineageOS에서 안 되나
 
@@ -10,7 +10,7 @@ LG 기기는 IMS(VoLTE 등록과 통화)를 LG 전용 앱 `com.lge.ims`가 처�
 
 ## 고른 방법
 
-오픈소스 IMS 앱 [b1ink301/joan-volte-lineage](https://github.com/b1ink301/joan-volte-lineage) `v50-korea` `d2802993e668`을 ROM에 `vendor/lge/v50-ims`로 넣습니다. V50 실기 기록이 있고 LG 순정 파일이나 루트가 필요 없습니다.
+오픈소스 IMS 앱 [b1ink301/joan-volte-lineage](https://github.com/b1ink301/joan-volte-lineage) `v50-korea` `d2802993e668`을 바탕으로 고쳤습니다. 고친 소스는 [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte)입니다. V50 실기 기록이 있고 LG 순정 파일이나 루트가 필요 없습니다.
 
 | 통신사 | V50 + LineageOS 22.2 기록 **[실기기-타인]** |
 |---|---|
@@ -20,11 +20,9 @@ LG 기기는 IMS(VoLTE 등록과 통화)를 LG 전용 앱 `com.lge.ims`가 처�
 
 ### KT 알뜰폰 기록 [실기기, 2026-12-31]
 
-- LM-V500N, LineageOS 24.0(2026-12-30), PityKernel v1.4, 450-08 한 회선. 앱은 `0.4.0-alpha75-kr14-a17.1`부터 `a17.4`까지. 버전별 시험 항목은 [추가 zip README](../volte/los24-addon/README.md#확인된-범위-2026-12-31)
+- LM-V500N, LineageOS 24.0(2026-12-30), PityKernel v1.4, 450-08 한 회선. 앱은 `0.4.0-alpha75-kr14-a17.1`부터 `a17.4`까지. 항목별 결과는 [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte#결과)
 - LTE에서 등록 성공. IPv4 UDP, 401 뒤 AKAv1-MD5, IPsec `aes-cbc` / `hmac-sha-1-96`. 등록에는 `joan_*` 설정이 필요 없었음
 - 앱을 넣기 전에는 LTE에서 통화가 안 됐고 3G로 스스로 넘어가지도 않았음. 3G 전용으로 두면 통화가 됐음
-- a17.4에서 통화, 재등록, 문자 받기, 약 30분 깊은 대기 뒤 수신까지 됨. 블루투스는 시험 안 함
-- a17.4에서 LTE로 약 700KB MMS를 받았고, 보낸 MMS는 KT가 접수함(18:24 KST). 상대 폰에 사진이 보였는지는 확인하지 않음
 - 재등록 간격은 479초. 대기 중과 통화 중 모두 확인
 - **문자가 안 오던 문제.** 처음에는 등록이 됐는데도 문자가 오지 않았고, trace에 `sms impl ready enabled=false`가 있었음. `adb shell settings put global joan_sms_over_ims 1` 후 비행기 모드를 켰다 끄자 `sms over ims=on (override)`가 남고 다시 등록되면서 밀린 문자가 몇 초 만에 들어옴. 재부팅해도 유지됨
 - 이유: `JoanSms.policy()`는 450-06(LG U+)에서만 IMS 문자를 기본으로 켰음 **[소스]**. `0005`가 KT를 추가함. 원본 문서 `doc-ko/12`는 KT와 LG U+가 IMS 문자를 쓰고, SKT에서는 켜지 않는 것이 맞다고 적음 **[조사]**
@@ -42,40 +40,42 @@ LG 기기는 IMS(VoLTE 등록과 통화)를 LG 전용 앱 `com.lge.ims`가 처�
 
 trace(`content://org.joan.ims.state/trace`)에서 볼 것: `app PRACK reply=200`, `app BYE reply=200`, `port_s=kept`, `app contact update result=OK`, 상대가 끊었을 때 `app inbound BYE`.
 
-남은 문제: 기록한 부팅 5번 중 1번 3G에 붙어 등록되지 않음(비행기 모드로 해결, 원인 모름). 대기 뒤 온 전화 한 통이 몇 초 늦게 울림(폰에 도착하기 전에 지연, 시간은 어림).
 
 원본의 시험 기록은 그 저장소의 `doc-ko/`에 있습니다. 특히 10(SKT), 13과 14(LG U+)를 읽으세요.
 
-### 우리 패치 ([volte/patches](../volte/patches))
+### 고친 내용
 
-| 패치 | 내용 |
+`lg-v50-volte`의 커밋 하나가 아래 한 줄입니다. 표의 번호는 이 문서에서 부르는 이름입니다.
+
+| 번호 | 내용 |
 |---|---|
-| `v50-ims/0001` | Android 17의 실제 `android.telephony.ims` API에 맞춰 수정. 원본은 손으로 만든 스텁으로만 빌드됐음 |
-| `v50-ims/0002` | Soong만으로 앱, 오버레이, 권한 파일을 모두 빌드 |
-| `v50-ims/0003` | KT의 450-04를 KT 프로파일로 연결. 원본은 LG U+ 프로파일로 잘못 보냄 |
-| `v50-ims/0004` | LineageOS 24용 설치·제거 zip을 만드는 스크립트. 설치 스크립트를 SDK 37용으로 변경 |
-| `v50-ims/0005` | KT(450-02, 04, 08)에서 IMS 문자를 기본으로 켬. 설치·제거 zip의 실패 처리와 확인 강화 |
-| `v50-ims/0006` | 통화 중 요청의 경로와 PRACK 수정, BYE 재전송, 연결음, 최대 180초 울림 |
-| `v50-ims/0007` | 재등록 때 서버 포트 유지, 재등록 뒤 주소 알림, 8초 무음이면 통화가 살아 있는지 확인 |
-| `flashlmdd/0001` | `device.mk`에 앱을 포함하는 줄 추가 |
+| `0001` | Android 17의 실제 `android.telephony.ims` API에 맞춰 수정. 원본은 손으로 만든 스텁으로만 빌드됐음 |
+| `0002` | Soong만으로 앱, 오버레이, 권한 파일을 모두 빌드 |
+| `0003` | KT의 450-04를 KT 프로파일로 연결. 원본은 LG U+ 프로파일로 잘못 보냄 |
+| `0004` | LineageOS 24용 설치·제거 zip을 만드는 스크립트 |
+| `0005` | KT(450-02, 04, 08)에서 IMS 문자를 기본으로 켬. 설치·제거 zip의 확인 강화 |
+| `0006` | 통화 중 요청의 경로와 PRACK 수정, BYE 재전송, 연결음, 최대 180초 울림 |
+| `0007` | 재등록 때 서버 포트 유지, 재등록 뒤 주소 알림, 8초 무음이면 통화가 살아 있는지 확인 |
 
-확인한 것: 패치가 고정한 커밋에 깨끗하게 적용됨. 0001을 넣은 앱 소스가 Android 17.0.0_r1과 QPR2 API로 컴파일됨.
-패치를 모두 넣은 소스는 [WestSun7/lg-v50-volte](https://github.com/WestSun7/lg-v50-volte)에도 있습니다. 태그 `a17.4`는 0001~0007을 적용한 결과와 내용이 같습니다(2026-12-31).
-추가 zip으로는 설치, 부팅, KT 통화와 문자까지 확인했습니다. ROM에 넣어 함께 빌드하는 방법은 확인하지 않았습니다.
+### 설치 zip 만들기
 
-### 적용
+`lg-v50-volte`의 [빌드 안내](https://github.com/WestSun7/lg-v50-volte#빌드)를 따릅니다.
 
-`manifests/v50-ims.xml`을 `.repo/local_manifests/`에 넣고 sync한 뒤 실행합니다.
+### ROM에 넣기
+
+[v50-ims.xml](../manifests/v50-ims.xml)을 `.repo/local_manifests/`에 넣고 sync하면 소스가 `vendor/lge/joan-ims`에 받아집니다. 그다음 기기 트리에 앱을 넣는 줄을 더합니다.
 
 ```bash
 <이 저장소>/volte/apply.sh <LineageOS 소스>
 ```
 
-기기 트리 패치가 충돌하면 `device/lge/flashlmdd/device.mk`에 이 줄만 넣습니다.
+패치가 충돌하면 `device/lge/flashlmdd/device.mk`에 이 줄만 넣습니다.
 
 ```make
-$(call inherit-product, vendor/lge/v50-ims/joan-ims.mk)
+$(call inherit-product, vendor/lge/joan-ims/joan-ims.mk)
 ```
+
+이렇게 ROM 전체를 빌드해 폰에서 시험해 보지는 않았습니다. ROM에 넣어 빌드하면 ROM의 키로 서명되므로 추가 zip과 달리 테스트 키가 필요 없습니다.
 
 ## 통신사별 차이
 
