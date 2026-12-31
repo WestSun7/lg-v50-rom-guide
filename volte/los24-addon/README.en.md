@@ -13,11 +13,11 @@ Recovery zip that adds VoLTE to LineageOS 24.0 on the LG V50 ThinQ (LM-V500N). N
 
 ## What has been tested (2026-12-31)
 
-One combination only: LM-V500N, LineageOS 24.0 by pipecitooficial (2026-12-30), PityKernel v1.4, a KT MVNO SIM.
+One combination only: LM-V500N, LineageOS 24.0 by pipecitooficial (2026-12-30), PityKernel v1.4, one line on a KT MVNO SIM (450-08).
 
 | Carrier | This zip | Upstream app on LineageOS 22.2 |
 |---|---|---|
-| KT (MVNO) | Installs, boots, registers for VoLTE, and calls work. **Text messages do not arrive** (being looked into). Outgoing and incoming calls have not been recorded separately yet | No record |
+| KT (MVNO) | **Calls and texts work over LTE.** Texts work once the setting in step 7 below is on. MMS and long standby are not recorded | No record |
 | LG U+ | Not tested | Calls and SMS worked |
 | SKT | Not tested | Registered, but outgoing calls were refused |
 
@@ -25,12 +25,12 @@ The app also carries settings for carriers outside Korea. None of them has been 
 
 ## Before you install
 
-- **Text messages do not arrive on the KT MVNO SIM tested.** The cause is being looked into. Hold off if you rely on verification codes by SMS.
 - **Emergency calls may not connect.** The app does not handle them. Keep another phone at hand, and never test with an emergency number.
 - It only suits **ROMs signed with AOSP's public test keys**, not official LineageOS or ROMs signed with their own keys. Anyone can sign with those keys, so such ROMs are less secure.
 - It is built for Android 17 (SDK 37) and refuses older versions.
 - The uninstall zip has not been tried on a phone. Have the ROM zip and a backup ready.
 - Install it again after every ROM update.
+- On the ROM tested, the signal icon may stay at one bar. This is a display problem in the ROM, which lacks `android.hardware.radio-service.lge`, and does not come from this zip. The real signal was good at the time (RSRP -85 dBm).
 - Do not add it to a ROM that already ships another IMS app, such as `generic-ims`.
 
 ## Install
@@ -58,15 +58,21 @@ adb shell pm grant org.joan.ims android.permission.ACCESS_FINE_LOCATION
 adb shell pm grant org.joan.ims android.permission.ACCESS_BACKGROUND_LOCATION
 ```
 
-7. Turn airplane mode on and off and wait a few minutes. VoLTE is on when the output below shows `volte_gate` as `applied` and `registered` as `true`.
+7. **On KT and KT MVNOs, turn on the setting for texts.** Without it calls work but texts do not arrive. It survives a reboot. The app turns it on by itself for LG U+. Leave it off on SKT, as the upstream developer advises.
+
+```
+adb shell settings put global joan_sms_over_ims 1
+```
+
+8. Turn airplane mode on and off and wait a few minutes. VoLTE is on when the output below shows `volte_gate` as `applied` and `registered` as `true`.
 
 ```
 adb shell content query --uri content://org.joan.ims.state
 ```
 
-8. With an ordinary mobile number, check an outgoing call, an incoming call, sound both ways and SMS. Never test with an emergency number.
+9. With an ordinary mobile number, check an outgoing call, an incoming call, sound both ways and SMS. Never test with an emergency number.
 
-**To remove it**, run `adb reboot sideload`, then `adb sideload v50-volte-los24-uninstall.zip`. That zip has not been tried yet; if it fails, install the ROM zip again.
+**To remove it**, run `adb reboot sideload`, then `adb sideload v50-volte-los24-uninstall.zip`. That zip has not been tried yet; if it fails, install the ROM zip again. Remove the step 7 setting separately with `adb shell settings delete global joan_sms_over_ims`.
 
 Troubleshooting and the list of changed files are in [INSTALL.en.md](INSTALL.en.md).
 
@@ -82,8 +88,9 @@ Troubleshooting and the list of changed files are in [INSTALL.en.md](INSTALL.en.
 4. **Getting system permissions.** The app only receives the permissions it needs if it is signed with the same key as the ROM. We confirmed that the target ROM uses AOSP's public test key and signed the app with it.
 5. **Turning VoLTE on.** Two overlays make this the default IMS app and mark the device as VoLTE capable. The app itself switches on the carrier setting that allows VoLTE when it runs.
 6. **Installing from recovery.** PityKernel v1.4 on the phone tested does not run KernelSU modules at boot, so the zip writes to the system partitions directly instead. That is also why no root is needed ([0004](../patches/v50-ims/0004-Package-for-LineageOS-24-as-a-recovery-add-on.patch)).
+7. **Turning on texts for KT.** At first calls worked but texts did not arrive. By default the app receives texts over IMS only on LG U+ (450-06) and leaves other carriers to the older path. On the KT line tested, nothing arrived over that path. After setting `joan_sms_over_ims` to 1 and turning airplane mode on and off, the waiting texts came in within seconds.
 
-**Result.** The app authenticated to KT's server with the SIM (AKAv1-MD5), set up an encrypted connection (IPsec) and registered, and calls work. Text messages not arriving is still unsolved. KT's APN and the kernel's IPsec support were already there and were used as they are.
+**Result.** The app authenticated to KT's server with the SIM (AKAv1-MD5), set up an encrypted connection (IPsec) and registered. Calls and texts work over LTE. KT's APN and the kernel's IPsec support were already there and were used as they are.
 
 Carrier differences and the options we ruled out are in [docs/05-volte.md](../../docs/05-volte.md) (Korean).
 

@@ -4,7 +4,7 @@
 
 For: LM-V500N, LineageOS 24.0 by pipecitooficial (2026-12-30), PityKernel v1.4.
 
-With that setup and a KT MVNO SIM, installing, booting, VoLTE registration and calls were confirmed (2026-12-31). Text messages do not arrive; the cause is being looked into. The uninstall zip and other carriers have not been tested.
+With that setup and a KT MVNO SIM, installing, booting, VoLTE registration, calls and texts were confirmed (2026-12-31). The uninstall zip and other carriers have not been tested.
 
 - `v50-volte-los24-install.zip`: install
 - `v50-volte-los24-uninstall.zip`: uninstall
@@ -39,7 +39,15 @@ adb shell pm grant org.joan.ims android.permission.ACCESS_FINE_LOCATION
 adb shell pm grant org.joan.ims android.permission.ACCESS_BACKGROUND_LOCATION
 ```
 
-Without a PC, open **joan IMS** once from the app list and allow them there. Then turn airplane mode on and off.
+Without a PC, open **joan IMS** once from the app list and allow them there.
+
+6. **On KT and KT MVNOs, turn on the setting for texts.** Without it texts do not arrive. Skip this on SKT and LG U+.
+
+```
+adb shell settings put global joan_sms_over_ims 1
+```
+
+7. Turn airplane mode on and off.
 
 ## Check
 
@@ -69,7 +77,7 @@ Change one thing at a time, then turn airplane mode on and off. To undo a settin
 | Stops after a 401 with no `Security-Server` | `adb shell settings put global joan_allow_no_ipsec 1` |
 | Registered, but outgoing calls are refused (380, 403 and so on) | Ask your carrier about VoLTE on this line and which phone model it has on record |
 | Dialled number format looks wrong | `adb shell settings put global joan_dial_format 3` |
-| SMS does not arrive | `adb shell settings put global joan_sms_over_ims 1` |
+| Texts do not arrive on KT | Check that the setting in install step 6 is on, then turn airplane mode on and off. `trace` should show `sms over ims=on (override)` |
 | The app is there but `content query` fails | Look for `org.joan.ims` and `avc: denied` in logcat |
 
 If you need calls meanwhile, set the network to **3G only**. This worked on a KT MVNO SIM. It does not work on LG U+, which has no 3G voice network.

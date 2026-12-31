@@ -11,7 +11,7 @@
 | 기기 | LM-V500N |
 | ROM | pipecitooficial의 LineageOS 24.0, 2026-12-30 빌드 (XDA 스레드 4815583). 부팅됨 |
 | 커널 | PityKernel v1.4 (4.14.357), KernelSU-Next 3.4.2 |
-| VoLTE | [volte/los24-addon](../volte/los24-addon/README.md). KT 알뜰폰 LTE에서 등록과 통화 됨. **문자가 오지 않음**, 원인 확인 중. 발신·수신을 나눈 기록은 아직 없음 |
+| VoLTE | [volte/los24-addon](../volte/los24-addon/README.md). KT 알뜰폰 LTE에서 통화와 문자 됨 (문자는 `joan_sms_over_ims=1` 필요). LG U+, SKT, MMS, 제거 zip은 시험 전. KT에서 이 설정을 기본으로 켠 새 zip과 GitHub 릴리스는 준비 중 |
 
 알아낸 것:
 
@@ -19,6 +19,7 @@
 - PityKernel v1.4 zip은 리커버리가 `/data`를 해제한 상태에서 실행돼, APK와 boot 백업이 저장되지 않았습니다. 개발자가 문제를 확인했고 수정판을 예고했습니다.
 - PityKernel v1.4에서는 부팅 때 `ksud`가 실행되지 않아 KernelSU 모듈과 `service.d` 스크립트가 동작하지 않았습니다. 정확한 원인은 모릅니다.
 - 이 ROM은 AOSP 공개 테스트 키로 서명된 `userdebug` 빌드입니다.
+- 이 ROM에는 `android.hardware.radio-service.lge`가 없어 신호 막대가 1칸으로만 보입니다. 실제 신호는 좋았습니다(RSRP -85 dBm). VoLTE zip을 넣기 전에도 막대가 비어 있었습니다. 기기 주인이 고치지 않고 두기로 했습니다.
 
 ## 자체 제작이 멈춘 지점
 

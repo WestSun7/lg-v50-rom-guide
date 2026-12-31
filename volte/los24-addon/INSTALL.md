@@ -4,7 +4,7 @@
 
 대상: LM-V500N, pipecitooficial LineageOS 24.0(2026-12-30), PityKernel v1.4.
 
-위 조합에서 KT 알뜰폰 유심으로 설치, 부팅, VoLTE 등록, 통화를 확인했습니다(2026-12-31). 문자는 오지 않으며 원인을 찾고 있습니다. 제거 zip과 다른 통신사는 시험하지 않았습니다.
+위 조합에서 KT 알뜰폰 유심으로 설치, 부팅, VoLTE 등록, 통화와 문자를 확인했습니다(2026-12-31). 제거 zip과 다른 통신사는 시험하지 않았습니다.
 
 - `v50-volte-los24-install.zip`: 설치
 - `v50-volte-los24-uninstall.zip`: 제거
@@ -39,7 +39,15 @@ adb shell pm grant org.joan.ims android.permission.ACCESS_FINE_LOCATION
 adb shell pm grant org.joan.ims android.permission.ACCESS_BACKGROUND_LOCATION
 ```
 
-PC 없이 하려면 앱 목록의 **joan IMS**를 한 번 열어 허용합니다. 그다음 비행기 모드를 켰다 끕니다.
+PC 없이 하려면 앱 목록의 **joan IMS**를 한 번 열어 허용합니다.
+
+6. **KT와 KT 알뜰폰은 문자 설정을 켭니다.** 켜지 않으면 문자가 오지 않습니다. SKT와 LG U+에서는 건너뜁니다.
+
+```
+adb shell settings put global joan_sms_over_ims 1
+```
+
+7. 비행기 모드를 켰다 끕니다.
 
 ## 확인 순서
 
@@ -69,7 +77,7 @@ adb logcat -b all -d > logcat.txt
 | 401 뒤 `Security-Server`가 없어 멈춤 | `adb shell settings put global joan_allow_no_ipsec 1` |
 | 등록은 되는데 발신 거절(380·403 등) | 알뜰폰 고객센터에 이 회선의 VoLTE 상태와 등록 단말 모델 문의 |
 | 발신 번호 형식 의심 | `adb shell settings put global joan_dial_format 3` |
-| 문자가 안 옴 | `adb shell settings put global joan_sms_over_ims 1` |
+| KT에서 문자가 안 옴 | 설치 6번 설정을 켰는지 보고 비행기 모드를 켰다 끄기. `trace`에 `sms over ims=on (override)`가 있어야 함 |
 | 앱은 있는데 `content query`가 실패 | logcat의 `org.joan.ims`, `avc: denied` 확인 |
 
 그동안 통화가 필요하면 네트워크를 **3G 전용**으로 두세요. KT 알뜰폰에서 이 방식으로 통화가 된 것을 확인했습니다. 3G 음성망이 없는 LG U+에서는 쓸 수 없습니다.

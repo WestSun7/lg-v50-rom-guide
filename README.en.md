@@ -4,7 +4,7 @@
 
 ## VoLTE add-on
 
-A zip that adds VoLTE to LineageOS 24.0 on the LM-V500N. Calls work on a KT MVNO SIM, but **text messages do not arrive**; the cause is being looked into. LG U+ and SKT are untested. **Read the [warnings](volte/los24-addon/README.en.md#before-you-install) before downloading. Emergency calls may not connect.**
+A zip that adds VoLTE to LineageOS 24.0 on the LM-V500N. Calls and texts work over LTE on a KT MVNO SIM. On KT you need to run [one command for texts](volte/los24-addon/README.en.md#install) after installing. LG U+ and SKT are untested. **Read the [warnings](volte/los24-addon/README.en.md#before-you-install) before downloading. Emergency calls may not connect.**
 
 - **[How to install](volte/los24-addon/README.en.md#install)**, [how it was solved](volte/los24-addon/README.en.md#how-it-was-solved)
 - [Download the install zip](https://github.com/WestSun7/lg-v50-rom-guide/raw/main/volte/los24-addon/v50-volte-los24-install.zip) / [Download the uninstall zip](https://github.com/WestSun7/lg-v50-rom-guide/raw/main/volte/los24-addon/v50-volte-los24-uninstall.zip)
