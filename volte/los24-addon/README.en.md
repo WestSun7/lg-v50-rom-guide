@@ -6,10 +6,9 @@ Recovery zip that adds VoLTE to LineageOS 24.0 on the LG V50 ThinQ (LM-V500N). N
 
 | | |
 |---|---|
-| Install zip | [v50-volte-los24-install.zip](https://github.com/WestSun7/lg-v50-rom-guide/releases/download/volte-los24-a17.1/v50-volte-los24-install.zip) |
-| Uninstall zip | [v50-volte-los24-uninstall.zip](https://github.com/WestSun7/lg-v50-rom-guide/releases/download/volte-los24-a17.1/v50-volte-los24-uninstall.zip) |
+| Install zip | [v50-volte-los24-install.zip](https://github.com/WestSun7/lg-v50-rom-guide/raw/main/volte/los24-addon/v50-volte-los24-install.zip) |
+| Uninstall zip | [v50-volte-los24-uninstall.zip](https://github.com/WestSun7/lg-v50-rom-guide/raw/main/volte/los24-addon/v50-volte-los24-uninstall.zip) |
 | How to install | **[Steps below](#install)** |
-| Release | [volte-los24-a17.1](https://github.com/WestSun7/lg-v50-rom-guide/releases/tag/volte-los24-a17.1) (test build) |
 | Checksums | [SHA256SUMS](SHA256SUMS) |
 
 ## What has been tested (2026-12-31)

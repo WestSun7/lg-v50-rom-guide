@@ -6,10 +6,9 @@ LG V50 ThinQ(LM-V500N)의 LineageOS 24.0에 VoLTE를 추가하는 리커버리�
 
 | | |
 |---|---|
-| 설치 zip | [v50-volte-los24-install.zip](https://github.com/WestSun7/lg-v50-rom-guide/releases/download/volte-los24-a17.1/v50-volte-los24-install.zip) |
-| 제거 zip | [v50-volte-los24-uninstall.zip](https://github.com/WestSun7/lg-v50-rom-guide/releases/download/volte-los24-a17.1/v50-volte-los24-uninstall.zip) |
+| 설치 zip | [v50-volte-los24-install.zip](https://github.com/WestSun7/lg-v50-rom-guide/raw/main/volte/los24-addon/v50-volte-los24-install.zip) |
+| 제거 zip | [v50-volte-los24-uninstall.zip](https://github.com/WestSun7/lg-v50-rom-guide/raw/main/volte/los24-addon/v50-volte-los24-uninstall.zip) |
 | 설치 방법 | **[아래 설치 순서](#설치)** |
-| 릴리스 | [volte-los24-a17.1](https://github.com/WestSun7/lg-v50-rom-guide/releases/tag/volte-los24-a17.1) (시험판) |
 | 체크섬 | [SHA256SUMS](SHA256SUMS) |
 
 ## 확인된 범위 (2026-12-31)
