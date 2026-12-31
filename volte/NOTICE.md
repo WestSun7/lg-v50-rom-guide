@@ -18,6 +18,9 @@ The patches and zips in `volte/` are under the Apache License 2.0; the full text
 2. `0002`: Soong만으로 전체 빌드 / build everything from Soong
 3. `0003`: 450-04를 KT 프로파일로 연결 / map 450-04 to the KT profile
 4. `0004`: LineageOS 24용 리커버리 zip 포장, 설치 스크립트를 SDK 37용으로 변경 / package as recovery zips for LineageOS 24, installer retargeted to SDK 37
+5. `0005`: KT에서 IMS 문자를 기본으로 켬, 설치·제거 zip의 확인 강화 / SMS over IMS on by default for KT, stricter checks in both zips
+6. `0006`: 통화 중 요청의 경로와 PRACK 수정, 연결음 추가 / fix routing of in-dialog requests and PRACK, add ringback
+7. `0007`: 재등록 때 서버 포트 유지, 통화 상태 확인 / keep the server port across a registration refresh, check that calls are still alive
 
 ## zip에 든 것 / What the zips contain
 

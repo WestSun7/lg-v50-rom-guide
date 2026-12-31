@@ -11,7 +11,7 @@
 | 기기 | LM-V500N |
 | ROM | pipecitooficial의 LineageOS 24.0, 2026-12-30 빌드 (XDA 스레드 4815583). 부팅됨 |
 | 커널 | PityKernel v1.4 (4.14.357), KernelSU-Next 3.4.2 |
-| VoLTE | [volte/los24-addon](../volte/los24-addon/README.md). KT 알뜰폰 LTE에서 통화와 문자 됨 (문자는 `joan_sms_over_ims=1` 필요). LG U+, SKT, MMS, 제거 zip은 시험 전. 통화 종료, 연결음, 거절 처리에 [알려진 문제](../volte/los24-addon/README.md#알려진-문제-kt-2026-12-31)가 있어 a17.3에서 고치는 중. GitHub 릴리스는 그 뒤에 함 |
+| VoLTE | [volte/los24-addon](../volte/los24-addon/README.md) a17.4. KT 알뜰폰 LTE에서 통화와 문자 됨. LG U+, SKT, 다른 KT 회선, MMS, 블루투스, 제거 zip은 시험 전 |
 
 알아낸 것:
 
@@ -45,7 +45,8 @@
 ## 아직 정하지 않았거나 모르는 것
 
 - 이 zip으로 SKT와 LG U+에서 VoLTE가 되는지. 목표는 세 통신사 모두입니다.
-- VoLTE 제거 zip이 제대로 동작하는지. 다음 버전에서는 제거 결과 확인과 로그 저장을 넣고, 앱 복사가 실패했을 때 남는 파일도 지우게 해야 합니다.
+- 부팅 뒤 한 번 3G에 붙어 VoLTE가 등록되지 않은 원인. 비행기 모드를 켰다 끄자 해결됐습니다.
+- VoLTE 제거 zip이 제대로 동작하는지. a17.2부터 제거 결과 확인과 로그 저장을 넣었지만 실행해 본 적은 없습니다.
 - SUSFS를 어느 버전으로 넣을지 ([03](03-kernel.md#kernelsu-next와-susfs)).
 - 매니저 앱의 이름과 패키지명.
 - 23.2에서 화면이 느린 실제 원인.
