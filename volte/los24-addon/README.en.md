@@ -6,10 +6,12 @@ Recovery zip that adds VoLTE to LineageOS 24.0 on the LG V50 ThinQ (LM-V500N). N
 
 | | |
 |---|---|
-| Install zip | [v50-volte-los24-a17.4-install.zip](https://github.com/WestSun7/lg-v50-rom-guide/raw/main/volte/los24-addon/v50-volte-los24-a17.4-install.zip) |
-| Uninstall zip | [v50-volte-los24-a17.4-uninstall.zip](https://github.com/WestSun7/lg-v50-rom-guide/raw/main/volte/los24-addon/v50-volte-los24-a17.4-uninstall.zip) |
+| Install zip | [v50-volte-los24-a17.4-install.zip](https://github.com/WestSun7/lg-v50-rom-guide/releases/download/volte-los24-a17.4/v50-volte-los24-a17.4-install.zip) |
+| Uninstall zip | [v50-volte-los24-a17.4-uninstall.zip](https://github.com/WestSun7/lg-v50-rom-guide/releases/download/volte-los24-a17.4/v50-volte-los24-a17.4-uninstall.zip) |
 | How to install | **[Steps below](#install)** |
-| Checksums | [SHA256SUMS](SHA256SUMS) |
+| Checksums | [SHA256SUMS](https://github.com/WestSun7/lg-v50-rom-guide/releases/download/volte-los24-a17.4/SHA256SUMS) |
+| Release | [volte-los24-a17.4](https://github.com/WestSun7/lg-v50-rom-guide/releases/tag/volte-los24-a17.4) (test build) |
+| Modified source | [WestSun7/joan-volte-lineage](https://github.com/WestSun7/joan-volte-lineage) |
 
 ## What has been tested (2026-12-31)
 
@@ -127,4 +129,4 @@ Install it straight over an older version. You can remove the setting for texts 
 
 ## Credits and licence
 
-Based on [b1ink301/joan-volte-lineage](https://github.com/b1ink301/joan-volte-lineage) (original work by [ShapeShifter499](https://github.com/ShapeShifter499/joan-volte-lineage)), adapted for Android 17. Apache-2.0. See [NOTICE](../NOTICE.md) for what was changed and [patches](../patches/v50-ims) for the source changes.<!-- FORK-LINK: joan-volte-lineage lineage-24 --> You install it at your own risk.
+Based on [b1ink301/joan-volte-lineage](https://github.com/b1ink301/joan-volte-lineage) (original work by [ShapeShifter499](https://github.com/ShapeShifter499/joan-volte-lineage)), adapted for Android 17. Apache-2.0. See [NOTICE](../NOTICE.md) for what was changed and [patches](../patches/v50-ims) for the source changes. The source with every patch applied is in [WestSun7/joan-volte-lineage](https://github.com/WestSun7/joan-volte-lineage). You install it at your own risk.

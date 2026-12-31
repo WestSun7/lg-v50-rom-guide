@@ -59,6 +59,7 @@ trace(`content://org.joan.ims.state/trace`)에서 볼 것: `app PRACK reply=200`
 | `flashlmdd/0001` | `device.mk`에 앱을 포함하는 줄 추가 |
 
 확인한 것: 패치가 고정한 커밋에 깨끗하게 적용됨. 0001을 넣은 앱 소스가 Android 17.0.0_r1과 QPR2 API로 컴파일됨.
+패치를 모두 넣은 소스는 [WestSun7/joan-volte-lineage](https://github.com/WestSun7/joan-volte-lineage)에도 있고, 0001~0007을 적용한 결과와 내용이 같습니다(2026-12-31).
 추가 zip으로는 설치, 부팅, KT 통화와 문자까지 확인했습니다. ROM에 넣어 함께 빌드하는 방법은 확인하지 않았습니다.
 
 ### 적용

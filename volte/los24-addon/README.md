@@ -6,10 +6,12 @@ LG V50 ThinQ(LM-V500N)의 LineageOS 24.0에 VoLTE를 추가하는 리커버리�
 
 | | |
 |---|---|
-| 설치 zip | [v50-volte-los24-a17.4-install.zip](https://github.com/WestSun7/lg-v50-rom-guide/raw/main/volte/los24-addon/v50-volte-los24-a17.4-install.zip) |
-| 제거 zip | [v50-volte-los24-a17.4-uninstall.zip](https://github.com/WestSun7/lg-v50-rom-guide/raw/main/volte/los24-addon/v50-volte-los24-a17.4-uninstall.zip) |
+| 설치 zip | [v50-volte-los24-a17.4-install.zip](https://github.com/WestSun7/lg-v50-rom-guide/releases/download/volte-los24-a17.4/v50-volte-los24-a17.4-install.zip) |
+| 제거 zip | [v50-volte-los24-a17.4-uninstall.zip](https://github.com/WestSun7/lg-v50-rom-guide/releases/download/volte-los24-a17.4/v50-volte-los24-a17.4-uninstall.zip) |
 | 설치 방법 | **[아래 설치 순서](#설치)** |
-| 체크섬 | [SHA256SUMS](SHA256SUMS) |
+| 체크섬 | [SHA256SUMS](https://github.com/WestSun7/lg-v50-rom-guide/releases/download/volte-los24-a17.4/SHA256SUMS) |
+| 릴리스 | [volte-los24-a17.4](https://github.com/WestSun7/lg-v50-rom-guide/releases/tag/volte-los24-a17.4) (시험판) |
+| 수정한 소스 | [WestSun7/joan-volte-lineage](https://github.com/WestSun7/joan-volte-lineage) |
 
 ## 확인된 범위 (2026-12-31)
 
@@ -125,4 +127,4 @@ adb shell content query --uri content://org.joan.ims.state
 
 ## 출처와 라이선스
 
-[b1ink301/joan-volte-lineage](https://github.com/b1ink301/joan-volte-lineage)(원작 [ShapeShifter499](https://github.com/ShapeShifter499/joan-volte-lineage))를 Android 17에 맞게 고친 것입니다. Apache-2.0이며, 바꾼 내용은 [NOTICE](../NOTICE.md), 소스 변경은 [patches](../patches/v50-ims)에 있습니다.<!-- FORK-LINK: joan-volte-lineage lineage-24 --> 모든 책임은 설치하는 사람에게 있습니다.
+[b1ink301/joan-volte-lineage](https://github.com/b1ink301/joan-volte-lineage)(원작 [ShapeShifter499](https://github.com/ShapeShifter499/joan-volte-lineage))를 Android 17에 맞게 고친 것입니다. Apache-2.0이며, 바꾼 내용은 [NOTICE](../NOTICE.md), 소스 변경은 [patches](../patches/v50-ims)에 있습니다. 패치를 모두 넣은 소스는 [WestSun7/joan-volte-lineage](https://github.com/WestSun7/joan-volte-lineage)에 있습니다. 모든 책임은 설치하는 사람에게 있습니다.
