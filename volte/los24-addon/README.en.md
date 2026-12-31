@@ -6,9 +6,10 @@ Recovery zip that adds VoLTE to LineageOS 24.0 on the LG V50 ThinQ (LM-V500N). N
 
 | | |
 |---|---|
-| Install zip | [v50-volte-los24-install.zip](https://github.com/WestSun7/lg-v50-rom-guide/raw/main/volte/los24-addon/v50-volte-los24-install.zip) |
-| Uninstall zip | [v50-volte-los24-uninstall.zip](https://github.com/WestSun7/lg-v50-rom-guide/raw/main/volte/los24-addon/v50-volte-los24-uninstall.zip) |
-| How to install | **[INSTALL.en.md](INSTALL.en.md)** |
+| Install zip | [v50-volte-los24-install.zip](https://github.com/WestSun7/lg-v50-rom-guide/releases/download/volte-los24-a17.1/v50-volte-los24-install.zip) |
+| Uninstall zip | [v50-volte-los24-uninstall.zip](https://github.com/WestSun7/lg-v50-rom-guide/releases/download/volte-los24-a17.1/v50-volte-los24-uninstall.zip) |
+| How to install | **[Steps below](#install)** |
+| Release | [volte-los24-a17.1](https://github.com/WestSun7/lg-v50-rom-guide/releases/tag/volte-los24-a17.1) (test build) |
 | Checksums | [SHA256SUMS](SHA256SUMS) |
 
 ## What has been tested (2026-12-31)
@@ -31,6 +32,60 @@ The app also carries settings for carriers outside Korea. None of them has been 
 - The uninstall zip has not been tried on a phone. Have the ROM zip and a backup ready.
 - Install it again after every ROM update.
 - Do not add it to a ROM that already ships another IMS app, such as `generic-ims`.
+
+## Install
+
+Read [Before you install](#before-you-install) above first. You need adb on a PC and USB debugging turned on.
+
+1. Download the install and uninstall zips. Keep your ROM zip and its `boot.img` on the PC too, in case something goes wrong, and back up anything important.
+2. Check the download. The output of `certutil -hashfile v50-volte-los24-install.zip SHA256` (Windows) or `sha256sum v50-volte-los24-install.zip` (Linux) must match [SHA256SUMS](SHA256SUMS).
+3. Set the preferred network to **LTE**. With 3G only, VoLTE cannot register.
+4. Run these in the folder that holds the zip. If a signature warning appears, choose to continue on the phone.
+
+```
+adb reboot sideload
+adb sideload v50-volte-los24-install.zip
+```
+
+5. When the phone shows `Done. Reboot system.`, reboot. If it shows `ERROR`, **do not reboot**: save the log with `adb pull /tmp/joan-volte.log` and find the cause first.
+6. After rebooting, grant the app its permissions. **Without the microphone permission the other side cannot hear you.** Open **joan IMS** from the app list and allow them, or run this on the PC:
+
+```
+adb shell pm grant org.joan.ims android.permission.RECORD_AUDIO
+adb shell pm grant org.joan.ims android.permission.READ_PHONE_STATE
+adb shell pm grant org.joan.ims android.permission.ACCESS_COARSE_LOCATION
+adb shell pm grant org.joan.ims android.permission.ACCESS_FINE_LOCATION
+adb shell pm grant org.joan.ims android.permission.ACCESS_BACKGROUND_LOCATION
+```
+
+7. Turn airplane mode on and off and wait a few minutes. VoLTE is on when the output below shows `volte_gate` as `applied` and `registered` as `true`.
+
+```
+adb shell content query --uri content://org.joan.ims.state
+```
+
+8. With an ordinary mobile number, check an outgoing call, an incoming call, sound both ways and SMS. Never test with an emergency number.
+
+**To remove it**, run `adb reboot sideload`, then `adb sideload v50-volte-los24-uninstall.zip`. That zip has not been tried yet; if it fails, install the ROM zip again.
+
+Troubleshooting and the list of changed files are in [INSTALL.en.md](INSTALL.en.md).
+
+## How it was solved
+
+**Cause.** Calls over LTE need an app that handles VoLTE (IMS). On stock firmware that is LG's own `com.lge.ims`, which LineageOS does not have. So the phone tested had LTE data but no calls, while calls worked with the network set to 3G only, which does not need the app.
+
+**Fix.**
+
+1. **Choosing an app.** We picked the V50 branch of the open-source [joan-volte-lineage](https://github.com/b1ink301/joan-volte-lineage). It has a record of working LG U+ calls on a V50 with LineageOS 22.2, and needs no files from LG firmware.
+2. **Adapting it to Android 17.** Upstream builds against hand-written API definitions, and the code did not compile against the real Android 17 API. We fixed the differences ([0001](../patches/v50-ims/0001-ims-service-Compile-against-the-real-Android-17-tele.patch)).
+3. **Correcting KT's settings.** SIMs on 450-04 were given LG U+ settings ([0003](../patches/v50-ims/0003-ims-service-Give-KT-s-450-04-the-KT-profile.patch)). The SIM tested is on 450-08, which already got KT's settings, so this fix has not been checked with a real SIM.
+4. **Getting system permissions.** The app only receives the permissions it needs if it is signed with the same key as the ROM. We confirmed that the target ROM uses AOSP's public test key and signed the app with it.
+5. **Turning VoLTE on.** Two overlays make this the default IMS app and mark the device as VoLTE capable. The app itself switches on the carrier setting that allows VoLTE when it runs.
+6. **Installing from recovery.** PityKernel v1.4 on the phone tested does not run KernelSU modules at boot, so the zip writes to the system partitions directly instead. That is also why no root is needed ([0004](../patches/v50-ims/0004-Package-for-LineageOS-24-as-a-recovery-add-on.patch)).
+
+**Result.** The app authenticated to KT's server with the SIM (AKAv1-MD5), set up an encrypted connection (IPsec) and registered. KT's APN and the kernel's IPsec support were already there and were used as they are.
+
+Carrier differences and the options we ruled out are in [docs/05-volte.md](../../docs/05-volte.md) (Korean).
 
 ## Credits and licence
 

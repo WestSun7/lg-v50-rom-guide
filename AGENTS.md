@@ -33,4 +33,4 @@
 
 ## 작업이 끝나면
 
-`docs/00-status.md`와 해당 문서를 고칩니다. `README.md`와 `volte/los24-addon/`은 한국어와 영어 문서를 함께 고칩니다. 실패한 시도도 이유와 함께 남깁니다.
+`docs/00-status.md`와 해당 문서를 고칩니다. `README.md`와 `volte/los24-addon/`은 한국어와 영어 문서를 함께 고칩니다. 설치 순서는 `volte/los24-addon/`의 README와 INSTALL 두 곳에 있으니 같이 고칩니다. zip을 바꾸면 새 태그로 GitHub 릴리스를 만들고 내려받기 링크를 바꿉니다. 실패한 시도도 이유와 함께 남깁니다.
