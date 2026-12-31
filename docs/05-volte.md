@@ -24,6 +24,8 @@ LG 기기는 IMS(VoLTE 등록과 통화)를 LG 전용 앱 `com.lge.ims`가 처�
 - LTE에서 등록 성공. IPv4 UDP, 401 뒤 AKAv1-MD5, IPsec `aes-cbc` / `hmac-sha-1-96`. 등록에는 `joan_*` 설정이 필요 없었음
 - 앱을 넣기 전에는 LTE에서 통화가 안 됐고 3G로 스스로 넘어가지도 않았음. 3G 전용으로 두면 통화가 됐음
 - 통화와 문자가 모두 된다고 사용자가 확인함. MMS와 장시간 대기는 기록 없음
+- **알려진 문제.** 발신 통화의 ACK와 BYE에 Route를 잘못된 순서로 넣어 KT가 BYE를 481로 거절함. 끊어도 상대 쪽이 남을 수 있음 (a17.1과 a17.2). 연결음이 안 들리고, 상대가 거절해도 약 24초 동안 거는 중으로 보임 (a17.2에서 확인, a17.1은 미확인)
+- a17.2는 a17.1 위에 설치, 부팅, 등록됐고 문자 기본값도 켜짐. 위 문제 때문에 공개하지 않음
 - **문자가 안 오던 문제.** 처음에는 등록이 됐는데도 문자가 오지 않았고, trace에 `sms impl ready enabled=false`가 있었음. `adb shell settings put global joan_sms_over_ims 1` 후 비행기 모드를 켰다 끄자 `sms over ims=on (override)`가 남고 다시 등록되면서 밀린 문자가 몇 초 만에 들어옴. 재부팅해도 유지됨
 - 이유: `JoanSms.policy()`는 450-06(LG U+)에서만 IMS 문자를 기본으로 켬 **[소스]**. 원본 문서 `doc-ko/12`는 KT와 LG U+가 IMS 문자를 쓰고, SKT에서는 켜지 않는 것이 맞다고 적음 **[조사]**
 

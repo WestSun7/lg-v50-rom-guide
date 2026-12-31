@@ -11,7 +11,7 @@
 | 기기 | LM-V500N |
 | ROM | pipecitooficial의 LineageOS 24.0, 2026-12-30 빌드 (XDA 스레드 4815583). 부팅됨 |
 | 커널 | PityKernel v1.4 (4.14.357), KernelSU-Next 3.4.2 |
-| VoLTE | [volte/los24-addon](../volte/los24-addon/README.md). KT 알뜰폰 LTE에서 통화와 문자 됨 (문자는 `joan_sms_over_ims=1` 필요). LG U+, SKT, MMS, 제거 zip은 시험 전. KT에서 이 설정을 기본으로 켠 새 zip과 GitHub 릴리스는 준비 중 |
+| VoLTE | [volte/los24-addon](../volte/los24-addon/README.md). KT 알뜰폰 LTE에서 통화와 문자 됨 (문자는 `joan_sms_over_ims=1` 필요). LG U+, SKT, MMS, 제거 zip은 시험 전. 통화 종료, 연결음, 거절 처리에 [알려진 문제](../volte/los24-addon/README.md#알려진-문제-kt-2026-12-31)가 있어 a17.3에서 고치는 중. GitHub 릴리스는 그 뒤에 함 |
 
 알아낸 것:
 

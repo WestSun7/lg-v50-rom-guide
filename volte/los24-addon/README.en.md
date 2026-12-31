@@ -17,11 +17,19 @@ One combination only: LM-V500N, LineageOS 24.0 by pipecitooficial (2026-12-30), 
 
 | Carrier | This zip | Upstream app on LineageOS 22.2 |
 |---|---|---|
-| KT (MVNO) | **Calls and texts work over LTE.** Texts work once the setting in step 7 below is on. MMS and long standby are not recorded | No record |
+| KT (MVNO) | **Calls and texts work over LTE.** Hanging up has a [known issue](#known-issues-kt-2026-12-31). Texts work once the setting in step 7 below is on. MMS and long standby are not recorded | No record |
 | LG U+ | Not tested | Calls and SMS worked |
 | SKT | Not tested | Registered, but outgoing calls were refused |
 
 The app also carries settings for carriers outside Korea. None of them has been tried with this zip.
+
+## Known issues (KT, 2026-12-31)
+
+**A fixed version is being made.** If you are not in a hurry, wait for it.
+
+1. **After you hang up a call you made, the other side may stay connected, and you could be billed for it.** Until this is fixed, have the other person hang up too. The message that ends the call (BYE) carries its route in the wrong order, so KT's server rejects it with `481`. Confirmed on a17.1, the version you can download now.
+2. **No ringback tone while dialling.** Sound is normal once the other side answers. Seen on the test version a17.2; not checked on a17.1.
+3. **If the other side declines, the screen keeps showing dialling for about 24 seconds.** Seen on the test version a17.2; not checked on a17.1.
 
 ## Before you install
 

@@ -11,6 +11,8 @@ With that setup and a KT MVNO SIM, installing, booting, VoLTE registration, call
 
 Check the downloads with `sha256sum -c SHA256SUMS`.
 
+> **After you hang up a call you made, the other side may stay connected.** Read the [known issues](README.en.md#known-issues-kt-2026-12-31) before installing.
+
 ## What it changes
 
 It installs an open-source IMS app ([joan-volte-lineage](https://github.com/b1ink301/joan-volte-lineage), Apache-2.0) as a system app in place of LG's own. It writes only to `system` and `product` in the active slot, and leaves the kernel, vendor and your data alone. No root needed.

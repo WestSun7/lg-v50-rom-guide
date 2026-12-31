@@ -11,6 +11,8 @@
 
 받은 뒤 `sha256sum -c SHA256SUMS`로 파일을 확인하세요.
 
+> **내가 건 전화는 끊어도 상대 쪽이 안 끊길 수 있습니다.** 설치 전에 [알려진 문제](README.md#알려진-문제-kt-2026-12-31)를 읽으세요.
+
 ## 무엇을 바꾸나
 
 LG 전용 IMS 앱 대신 오픈소스 IMS 앱([joan-volte-lineage](https://github.com/b1ink301/joan-volte-lineage), Apache-2.0)을 시스템 앱으로 넣습니다. 현재 슬롯의 `system`과 `product`에만 쓰고 커널, vendor, 데이터는 건드리지 않습니다. 루팅은 필요 없습니다.
