@@ -19,7 +19,7 @@ One combination only: LM-V500N, LineageOS 24.0 by pipecitooficial (2026-12-30), 
 
 | Carrier | This zip | Upstream app on LineageOS 22.2 |
 |---|---|---|
-| KT (MVNO) | **Calls and texts work over LTE.** Details below | No record |
+| KT (MVNO) | **Calls, texts and picture messages (MMS) work over LTE.** Details below | No record |
 | LG U+ | Not tested | Calls and SMS worked |
 | SKT | Not tested | Registered, but outgoing calls were refused |
 
@@ -39,9 +39,11 @@ Checked on KT:
 | Ringback tone and KT's announcements | Heard | a17.3, a17.4 |
 | Receiving a text | Works | a17.4 |
 | Sending a text | Works | a17.3 |
+| Receiving a picture message (MMS) | Works, about 700 KB over LTE | a17.4 |
+| Sending a picture message (MMS) | Accepted by KT. Whether the picture showed on the other phone was not checked | a17.4 |
 | Incoming call after about 30 minutes of deep sleep without USB | Works | a17.4 |
 
-Not tested: SKT, LG U+, other KT lines, MMS, Bluetooth calls, the uninstall zip.
+Not tested: SKT, LG U+, other KT lines, Bluetooth calls, the uninstall zip.
 
 ## Known issues
 

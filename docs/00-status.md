@@ -11,7 +11,7 @@
 | 기기 | LM-V500N |
 | ROM | pipecitooficial의 LineageOS 24.0, 2026-12-30 빌드 (XDA 스레드 4815583). 부팅됨 |
 | 커널 | PityKernel v1.4 (4.14.357), KernelSU-Next 3.4.2 |
-| VoLTE | [volte/los24-addon](../volte/los24-addon/README.md) a17.4. KT 알뜰폰 LTE에서 통화와 문자 됨. LG U+, SKT, 다른 KT 회선, MMS, 블루투스, 제거 zip은 시험 전 |
+| VoLTE | [volte/los24-addon](../volte/los24-addon/README.md) a17.4. KT 알뜰폰 LTE에서 통화, 문자, MMS 됨. LG U+, SKT, 다른 KT 회선, 블루투스, 제거 zip은 시험 전 |
 
 알아낸 것:
 

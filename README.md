@@ -4,7 +4,7 @@
 
 ## VoLTE 설치 파일
 
-LineageOS 24.0을 쓰는 LM-V500N에 VoLTE를 추가하는 zip입니다. KT 알뜰폰에서 LTE 통화와 문자가 됩니다. LG U+와 SKT는 시험 전입니다. **받기 전에 [주의 사항](volte/los24-addon/README.md#설치-전에-알아-둘-것)을 읽으세요. 긴급전화가 안 될 수 있습니다.**
+LineageOS 24.0을 쓰는 LM-V500N에 VoLTE를 추가하는 zip입니다. KT 알뜰폰에서 LTE 통화, 문자, 사진 문자(MMS)가 됩니다. LG U+와 SKT는 시험 전입니다. **받기 전에 [주의 사항](volte/los24-addon/README.md#설치-전에-알아-둘-것)을 읽으세요. 긴급전화가 안 될 수 있습니다.**
 
 - **[설치 방법](volte/los24-addon/README.md#설치)**, [어떻게 해결했나](volte/los24-addon/README.md#어떻게-해결했나)
 - [설치 zip 받기](https://github.com/WestSun7/lg-v50-rom-guide/releases/download/volte-los24-a17.4/v50-volte-los24-a17.4-install.zip) / [제거 zip 받기](https://github.com/WestSun7/lg-v50-rom-guide/releases/download/volte-los24-a17.4/v50-volte-los24-a17.4-uninstall.zip)
