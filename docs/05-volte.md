@@ -1,0 +1,93 @@
+# 05. VoLTE
+
+목표는 SKT, KT, LG U+에서 모두 통화가 되는 것입니다. **지금 그렇게 된다고 확인된 방법은 없습니다.**
+
+## 왜 LineageOS에서 안 되나
+
+LG 기기는 IMS(VoLTE 등록과 통화)를 LG 전용 앱 `com.lge.ims`가 처리합니다. LineageOS에는 이 앱이 없고 기기 트리에도 대신할 앱이 없습니다. 게다가 22.2 `sm8150-common`의 CarrierConfig 오버레이 `vendor.xml`이 기본값으로 `carrier_volte_available_bool=false`를 넣습니다 **[소스]**.
+
+## 고른 방법
+
+오픈소스 IMS 앱 [b1ink301/joan-volte-lineage](https://github.com/b1ink301/joan-volte-lineage) `v50-korea` `d2802993e668`을 ROM에 `vendor/lge/v50-ims`로 넣습니다. V50 실기 기록이 있고 LG 순정 파일이나 루트가 필요 없습니다.
+
+| 통신사 | V50 + LineageOS 22.2 기록 **[실기기-타인]** |
+|---|---|
+| LG U+ | 등록, 통화 수신·발신, 음성, 문자, MMS 됨. 보류와 야간 안정성은 수정 후 미확인 |
+| SKT | 등록됨. 발신은 `380`으로 거절됨. 작성자는 LG U+ 출시 모델이 SKT 전산에 VoLTE 단말로 등록되지 않았기 때문일 것으로 봄 **[추정]** |
+| KT | 기록 없음 |
+
+원본의 시험 기록은 그 저장소의 `doc-ko/`에 있습니다. 특히 10(SKT), 13과 14(LG U+)를 읽으세요.
+
+### 우리 패치 ([volte/patches](../volte/patches))
+
+| 패치 | 내용 |
+|---|---|
+| `v50-ims/0001` | Android 17의 실제 `android.telephony.ims` API에 맞춰 수정. 원본은 손으로 만든 스텁으로만 빌드됐음 |
+| `v50-ims/0002` | Soong만으로 앱, 오버레이, 권한 파일을 모두 빌드 |
+| `v50-ims/0003` | KT의 450-04를 KT 프로파일로 연결. 원본은 LG U+ 프로파일로 잘못 보냄 |
+| `flashlmdd/0001` | `device.mk`에 앱을 포함하는 줄 추가 |
+
+확인한 것: 패치가 고정한 커밋에 깨끗하게 적용됨. 0001을 넣은 앱 소스가 Android 17.0.0_r1과 QPR2 API로 컴파일됨.
+확인하지 않은 것: ROM 빌드, SELinux, 부팅, 통화.
+
+### 적용
+
+`manifests/v50-ims.xml`을 `.repo/local_manifests/`에 넣고 sync한 뒤 실행합니다.
+
+```bash
+<이 저장소>/volte/apply.sh <LineageOS 소스>
+```
+
+기기 트리 패치가 충돌하면 `device/lge/flashlmdd/device.mk`에 이 줄만 넣습니다.
+
+```make
+$(call inherit-product, vendor/lge/v50-ims/joan-ims.mk)
+```
+
+## 통신사별 차이
+
+| 항목 | SKT | KT | LG U+ | 근거 |
+|---|---|---|---|---|
+| MCC-MNC | 450-05, 450-11 | 450-02, 04, 08 | 450-06 | [소스] |
+| SIP 포트 | 5060 | **5080** | 5060 | [소스] 앱 프로파일 |
+| IMS 연결 주소 | IPv4 | 모름 | IPv6 | [실기기-타인] |
+| 3G 음성으로 대체 | 됨 | 모름 | **안 됨** | [실기기-타인] |
+
+다른 개발자가 실기기에서 알아낸 것 **[실기기-타인]**:
+
+- SKT는 User-Agent를 봅니다. `TTA-VoLTE/...` 형식일 때만 IPsec을 제안했습니다.
+- SKT의 `3G Roaming`, `LTE Roaming` APN은 type이 비어 있어 IMS 요청을 가로챌 수 있습니다.
+- LG U+ 유심의 첫 번째 공개 주소는 긴급용(`sos.`)입니다. 그대로 등록하면 403이 옵니다. 일반 주소를 골라야 합니다.
+- 화면이 꺼지면 등록 갱신이 밀려 전화를 놓칠 수 있습니다.
+
+## 예비안: LineageOS generic-ims
+
+`hardware/lineage/generic-ims`에 `skt_kr.pb`, `kt_kr.pb`, `lguplus_kr.pb` 설정이 들어 있고 **[소스]**, `hardware/lge`의 AIDL 라디오와 함께 쓰도록 돼 있습니다. LineageOS의 공식 방향이므로 고른 앱이 막히면 시도할 만합니다. V50에서 통화한 기록은 찾지 못했습니다.
+
+바꿀 때는 위 앱을 빼고, `config.xml`의 `vendor.qti.iwlan` 항목 3개와 `vendor.xml`의 VoLTE 차단 값을 함께 정리합니다. **두 IMS를 동시에 넣지 않습니다.**
+
+조사 보고서는 `ImsStack`이 SKT User-Agent의 `#OPERATOR#`를 바꾸지 않고 보낸다고 적었습니다 **[조사]**. 우리가 소스에서 찾아봤을 때는 해당 코드를 확인하지 못했습니다.
+
+## 쓸 수 없는 방법
+
+| 방법 | 이유 |
+|---|---|
+| `*#546368#*` 숨은 메뉴 | LG 순정 앱의 메뉴라 LineageOS에 없음 |
+| `/OP`를 고치는 순정용 VoLTE zip | LG 앱용 설정. 우리가 본 zip에는 한국(450) 항목도 없었음. 플래시 금지 |
+| `V50-IMS-VoLTE` 모듈 | Android 14 전용, APatch 필요 |
+| `Korean-LG-Universal-IMS` | Android 16까지만 허용, 라이선스 불명확. LG U+ 처리 방식은 참고할 만함 |
+
+## 긴급전화
+
+이 앱은 긴급전화를 처리하지 않고 3G로 넘깁니다. 3G 음성이 없는 LG U+에서는 **112, 119가 연결되지 않을 수 있습니다.** 유일한 전화기로 쓰지 말고, 긴급번호에 시험 전화를 걸지 마세요.
+
+## 확인 순서
+
+```bash
+adb shell cmd overlay lookup com.android.phone com.android.phone:string/config_ims_mmtel_package  # org.joan.ims
+adb shell cmd overlay lookup android android:bool/config_device_volte_available                   # true
+adb shell content query --uri content://org.joan.ims.state                                        # registered=true
+adb logcat -b all | grep -iE 'avc.*joan|JoanIms'
+```
+
+그다음 일반 번호로 발신, 수신, 양방향 음성, 문자를 확인하고, 화면을 10분 넘게 끈 뒤 전화가 오는지 봅니다. `content://org.joan.ims.state/capture`에는 전화번호와 가입자 정보가 있으니 공개하지 마세요.

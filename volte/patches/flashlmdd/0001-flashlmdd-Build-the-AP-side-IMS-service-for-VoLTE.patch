@@ -1,0 +1,32 @@
+From 4e18f23c2bc1903663c84d1b15fe35e1d28cd945 Mon Sep 17 00:00:00 2001
+From: V50 LineageOS 24 port <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:06:26 +0000
+Subject: [PATCH] flashlmdd: Build the AP-side IMS service for VoLTE
+
+LG's modem firmware leaves IMS to an app on the application processor, and
+LineageOS ships none, so calls fall back to CS or fail. Do not combine with
+hardware/lineage/generic-ims: only one MMTEL ImsService can be the default.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BfRrSm4hoRxyJzYbianBrQ
+---
+ device.mk | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/device.mk b/device.mk
+index aaed597..a8d751e 100644
+--- a/device.mk
++++ b/device.mk
+@@ -31,6 +31,9 @@ PRODUCT_COPY_FILES += \
+     $(LOCAL_PATH)/audio/default_volume_tables.xml:$(TARGET_COPY_OUT_VENDOR)/etc/default_volume_tables.xml \
+     $(LOCAL_PATH)/audio/mixer_paths_tavil.xml:$(TARGET_COPY_OUT_VENDOR)/etc/mixer_paths_tavil.xml
+ 
++# IMS (VoLTE)
++$(call inherit-product, vendor/lge/v50-ims/joan-ims.mk)
++
+ # Keylayout
+ PRODUCT_COPY_FILES += \
+     $(LOCAL_PATH)/keylayout/goodix_fp_key.idc:$(TARGET_COPY_OUT_VENDOR)/usr/idc/goodix_fp_key.idc \
+-- 
+2.43.0
+

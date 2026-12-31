@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- .repo/local_manifests/ 에 복사하세요. LineageOS 24.0 기준, 2026-12-31 -->
+<manifest>
+  <!-- 공식 lineage-24.0 브랜치가 있는 것은 hardware/lge뿐입니다. -->
+  <project path="hardware/lge" name="LineageOS/android_hardware_lge" remote="github" revision="refs/heads/lineage-24.0" />
+  <!-- 공식 lineage-22.2 커널에는 Android 17에 필요한 BPF 기능이 없습니다. 자체 커널이 준비될 때까지 임시로 씁니다. -->
+  <project path="kernel/lge/sm8150" name="rainbowdashh/android_kernel_lge_sm8150" remote="github" revision="refs/heads/lineage-23.2" />
+  <!-- 기기 트리는 22.2가 최신입니다. 받은 뒤 docs/04-rom-port.md의 변경이 필요합니다. -->
+  <project path="device/lge/flashlmdd" name="LineageOS/android_device_lge_flashlmdd" remote="github" revision="refs/heads/lineage-22.2" />
+  <project path="device/lge/sm8150-common" name="LineageOS/android_device_lge_sm8150-common" remote="github" revision="refs/heads/lineage-22.2" />
+  <!-- 제조사 전용 파일(블롭) -->
+  <project path="vendor/lge/flashlmdd" name="TheMuppets/proprietary_vendor_lge_flashlmdd" remote="github" revision="refs/heads/lineage-22.2" />
+  <project path="vendor/lge/sm8150-common" name="TheMuppets/proprietary_vendor_lge_sm8150-common" remote="github" revision="refs/heads/lineage-22.2" />
+</manifest>

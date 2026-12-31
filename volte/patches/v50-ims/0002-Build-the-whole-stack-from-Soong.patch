@@ -1,0 +1,106 @@
+From 51abd2116542c2d66a23a57087b0bf1834d64e09 Mon Sep 17 00:00:00 2001
+From: V50 LineageOS 24 port <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:06:26 +0000
+Subject: [PATCH 2/2] Build the whole stack from Soong
+
+Add what only the flashable zip used to install: the framework-res VoLTE
+overlay and the default runtime permissions, microphone included.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BfRrSm4hoRxyJzYbianBrQ
+---
+ Android.bp                                    | 30 ++++++++++++++++++-
+ joan-ims.mk                                   | 10 ++-----
+ .../default-permissions-org.joan.ims.xml      |  3 ++
+ 3 files changed, 35 insertions(+), 8 deletions(-)
+
+diff --git a/Android.bp b/Android.bp
+index 5dcd4f7..1fe84af 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -31,7 +31,26 @@ android_app {
+     certificate: "platform",
+     platform_apis: true,
+ 
+-    required: ["privapp-permissions-org.joan.ims.xml"],
++    // Framework callbacks and reflection only; nothing worth shrinking, and
++    // R8 must not touch classes the platform instantiates by name.
++    optimize: {
++        enabled: false,
++    },
++
++    required: [
++        "default-permissions-org.joan.ims.xml",
++        "privapp-permissions-org.joan.ims.xml",
++    ],
++}
++
++// Runtime permissions (microphone, location), granted on first boot. A
++// flashable zip cannot rely on this; a ROM build can.
++prebuilt_etc {
++    name: "default-permissions-org.joan.ims.xml",
++    system_ext_specific: true,
++    sub_dir: "default-permissions",
++    src: "permissions/default-permissions-org.joan.ims.xml",
++    filename_from_src: true,
+ }
+ 
+ prebuilt_etc {
+@@ -58,6 +77,15 @@ runtime_resource_overlay {
+     product_specific: true,
+ }
+ 
++// config_device_volte_available=true for framework-res.
++runtime_resource_overlay {
++    name: "JoanFwVolte",
++    manifest: "rro-fw/AndroidManifest.xml",
++    resource_dirs: ["rro-fw/res"],
++    certificate: "platform",
++    product_specific: true,
++}
++
+ // NOT built here: the native user agent under native/.
+ //
+ // It was the original out-of-tree UA and is superseded by the Java
+diff --git a/joan-ims.mk b/joan-ims.mk
+index 648db8d..9efbf5c 100644
+--- a/joan-ims.mk
++++ b/joan-ims.mk
+@@ -10,6 +10,7 @@
+ LOCAL_PATH := $(dir $(lastword $(MAKEFILE_LIST)))
+ 
+ PRODUCT_PACKAGES += \
++    JoanFwVolte \
+     JoanIms \
+     JoanImsPhoneDefault
+ 
+@@ -23,10 +24,5 @@ PRODUCT_PACKAGES += \
+ PRODUCT_COPY_FILES += \
+     $(LOCAL_PATH)permissions/android.hardware.telephony.ims.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/android.hardware.telephony.ims.xml
+ 
+-# Not set here, because a ROM build has a better mechanism than the zip's:
+-#
+-#   config_device_volte_available -> device tree framework-res overlay
+-#
+-# The zip ships that as the rro-fw/ overlay because a flashable zip cannot
+-# edit a device tree. In a ROM build, set it in your own overlay instead
+-# and do not build rro-fw/. See upstream/VOLTE-PLATFORM-SETUP.md.
++# config_device_volte_available is set by JoanFwVolte, so the device tree
++# needs no framework-res overlay for it.
+diff --git a/permissions/default-permissions-org.joan.ims.xml b/permissions/default-permissions-org.joan.ims.xml
+index 4b4f0f5..262bdb4 100644
+--- a/permissions/default-permissions-org.joan.ims.xml
++++ b/permissions/default-permissions-org.joan.ims.xml
+@@ -49,6 +49,9 @@
+ -->
+ <exceptions>
+     <exception package="org.joan.ims">
++        <!-- Without the microphone the far end hears silence. -->
++        <permission name="android.permission.RECORD_AUDIO" fixed="false"/>
++        <permission name="android.permission.READ_PHONE_STATE" fixed="false"/>
+         <permission name="android.permission.ACCESS_COARSE_LOCATION" fixed="false"/>
+         <permission name="android.permission.ACCESS_FINE_LOCATION" fixed="false"/>
+         <permission name="android.permission.ACCESS_BACKGROUND_LOCATION" fixed="false"/>
+-- 
+2.43.0
+
