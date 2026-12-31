@@ -1,0 +1,32 @@
+# 출처와 변경 내용 / Credits and changes
+
+`volte/`의 패치와 설치 zip은 Apache License 2.0을 따릅니다. 전문은 [LICENSE-APACHE-2.0](LICENSE-APACHE-2.0)에 있습니다.
+The patches and zips in `volte/` are under the Apache License 2.0; the full text is in [LICENSE-APACHE-2.0](LICENSE-APACHE-2.0).
+
+## 원본 / Upstream
+
+- [ShapeShifter499/joan-volte-lineage](https://github.com/ShapeShifter499/joan-volte-lineage): 원작 (LG V30) / original work (LG V30)
+- [b1ink301/joan-volte-lineage](https://github.com/b1ink301/joan-volte-lineage), `v50-korea`, commit `d2802993e668ea1e40a4c721efa544117b3c8e11`: V50과 국내 통신사 대응 / V50 and Korean carrier work
+
+원본에 NOTICE 파일은 없습니다. Upstream has no NOTICE file.
+
+## 여기서 바꾼 것 / Changes made here (2026-12)
+
+`patches/v50-ims/`가 변경의 전부입니다. All changes are in `patches/v50-ims/`.
+
+1. `0001`: Android 17 telephony API에 맞춤 / match the Android 17 telephony API
+2. `0002`: Soong만으로 전체 빌드 / build everything from Soong
+3. `0003`: 450-04를 KT 프로파일로 연결 / map 450-04 to the KT profile
+4. `0004`: LineageOS 24용 리커버리 zip 포장, 설치 스크립트를 SDK 37용으로 변경 / package as recovery zips for LineageOS 24, installer retargeted to SDK 37
+
+## zip에 든 것 / What the zips contain
+
+- 위 소스로 빌드한 앱과 오버레이, 권한 파일, 설치 스크립트. LG나 퀄컴의 앱, 라이브러리, 코덱은 없습니다.
+  The app, overlays, permission files and installer built from the source above. No LG or Qualcomm apps, libraries or codecs.
+- `carrier-profiles.json`, `carrier-profiles-full.json`: 원작자가 LG 순정 IMS 앱의 설정 파일에서 포트, 타이머, 코덱 번호 같은 **설정값**을 뽑아 자체 형식으로 정리한 것입니다. LG 파일 자체는 아니며, 원본 저장소가 Apache-2.0으로 공개한 그대로입니다.
+  These hold configuration **values** (ports, timers, codec numbers) that the original author extracted from the stock LG IMS app's settings into their own format. They are not LG's files, and are unchanged from what upstream publishes under Apache-2.0.
+- 서명은 AOSP의 공개 테스트 키로 했습니다. 비밀 키가 아닙니다.
+  Signed with AOSP's public test key, which is not a secret.
+
+LG, KT, SKT, LG U+, LineageOS와 관련 없는 비공식 파일입니다. 권리자의 요청이 있으면 해당 부분을 내립니다.
+Unofficial; not affiliated with LG, any carrier or LineageOS. Material will be taken down at a rights holder's request.

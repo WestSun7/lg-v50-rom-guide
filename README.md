@@ -1,8 +1,20 @@
 # LG V50 ThinQ ROM 가이드
 
+**한국어** | [English](README.en.md)
+
+## VoLTE 설치 파일
+
+LineageOS 24.0을 쓰는 LM-V500N에 VoLTE를 추가하는 zip입니다. KT 알뜰폰에서 등록을 확인했고 LG U+와 SKT는 시험 전입니다. **받기 전에 [주의 사항](volte/los24-addon/README.md#설치-전에-알아-둘-것)을 읽으세요. 긴급전화가 안 될 수 있습니다.**
+
+- **[설치 방법](volte/los24-addon/INSTALL.md)** ([English](volte/los24-addon/INSTALL.en.md))
+- [설치 zip 받기](https://github.com/WestSun7/lg-v50-rom-guide/raw/main/volte/los24-addon/v50-volte-los24-install.zip) / [제거 zip 받기](https://github.com/WestSun7/lg-v50-rom-guide/raw/main/volte/los24-addon/v50-volte-los24-uninstall.zip)
+- [시험 결과와 자세한 설명](volte/los24-addon/README.md), [출처와 라이선스](volte/NOTICE.md)
+
+## 이 저장소는
+
 LG V50 ThinQ(`flashlmdd`, LM-V500N / LM-V500EM)용 커스텀 ROM과 커널을 만들 때 필요한 내용을 정리한 문서입니다. 사람도 읽을 수 있지만, Claude, Gemini, ChatGPT 같은 AI가 바로 작업을 이어받는 것이 주된 목적입니다.
 
-기준일은 2026-12-31, 대상은 LineageOS 24.0(Android 17)입니다. **아직 완성된 ROM은 없고 실기기에서 부팅해 본 적도 없습니다.**
+기준일은 2026-12-31, 대상은 LineageOS 24.0(Android 17)입니다. **자체 ROM과 커널 제작은 멈춘 상태이고, 부팅해 본 적이 없습니다.** 지금은 다른 개발자가 만든 LineageOS 24.0을 씁니다.
 
 ## AI에게 맡길 때
 
@@ -17,7 +29,7 @@ LG V50 ThinQ(`flashlmdd`, LM-V500N / LM-V500EM)용 커스텀 ROM과 커널을 �
 | ROM | LineageOS `lineage-24.0` | V50 기기 트리 22.2를 24.0에 맞게 수정, TheMuppets 블롭 | [04](docs/04-rom-port.md) |
 | 커널 | V50용 Linux 4.14.357 OpenELA (`rainbowdashh`의 `lineage-23.2`) | LineageOS SM8150 24.0 커널의 백포트, KernelSU-Next `legacy`, SUSFS | [03](docs/03-kernel.md) |
 | 매니저 앱 | 직접 제작 | 루트 권한 관리, SUSFS 설정 | [07](docs/07-root-banking.md) |
-| VoLTE | `b1ink301/joan-volte-lineage`의 `v50-korea` | Android 17용 패치 3개 | [05](docs/05-volte.md) |
+| VoLTE | `b1ink301/joan-volte-lineage`의 `v50-korea` | Android 17용 패치 4개 | [05](docs/05-volte.md) |
 
 ## 문서
 
