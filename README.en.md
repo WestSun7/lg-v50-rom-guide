@@ -28,7 +28,7 @@ The [PityKernel fork](https://github.com/WestSun7/PityKernel) is an unofficial v
 
 | Version | Status |
 |---|---|
-| [v1.5-fork.1](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.1) | EROFS is turned on. **Tested on a PC only, not yet on a V50** |
+| [v1.5-fork.1](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.1) | EROFS is turned on. **Checked on one V50** (2027-01-01): boot, automatic app install, outgoing VoLTE calls, texts, fingerprint |
 
 ## Other tasks
 
@@ -54,7 +54,7 @@ Checked on one phone with one KT MVNO line. The VoLTE and fingerprint results ar
 | Banking apps | Do not work. All four we tried showed a rooting message and closed. Not solved yet |
 | Bluetooth calls, camera | No record |
 
-Test setup: LM-V500N, [unofficial LineageOS 24.0, 2026-12-30 hotfix](https://xdaforums.com/t/rom-unofficial-17-flashlmdd-lineageos-24-0-hotfix-2026-12-30-lg-v50-thinq-5g.4815583/) by pipecitooficial (Android 17), [PityKernel v1.4](https://github.com/pipeprogamer89/PityKernel) and our earlier fork of it (`4.14.357`, no longer offered), KernelSU-Next 3.4.2, VoLTE app a17.4, fingerprint fp2. The full list is in [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte/blob/main/README.en.md).
+Test setup: LM-V500N, [unofficial LineageOS 24.0, 2026-12-30 hotfix](https://xdaforums.com/t/rom-unofficial-17-flashlmdd-lineageos-24-0-hotfix-2026-12-30-lg-v50-thinq-5g.4815583/) by pipecitooficial (Android 17), [PityKernel v1.4](https://github.com/pipeprogamer89/PityKernel) and our earlier fork of it (`4.14.357`, no longer offered), PityKernel v1.5-fork.1 (with NikGapps core), KernelSU-Next 3.4.2, VoLTE app a17.4, fingerprint fp2. The full list is in [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte/blob/main/README.en.md).
 
 ## Known issues
 

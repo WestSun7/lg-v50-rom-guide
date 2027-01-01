@@ -28,7 +28,7 @@ VoLTE와 지문 zip은 ROM을 업데이트하면 지워지므로 둘 다 다시 
 
 | 버전 | 상태 |
 |---|---|
-| [v1.5-fork.1](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.1) | EROFS가 켜져 있음. **PC에서만 시험했고 V50에서는 시험 전** |
+| [v1.5-fork.1](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.1) | EROFS가 켜져 있음. **V50 한 대에서 확인함** (2027-01-01): 부팅, 앱 자동 설치, VoLTE 발신 통화와 문자, 지문 |
 
 ## 다른 일
 
@@ -54,7 +54,7 @@ VoLTE와 지문 zip은 ROM을 업데이트하면 지워지므로 둘 다 다시 
 | 은행 앱 | 안 됨. 시험한 4개가 모두 루팅 안내를 띄우고 꺼짐. 아직 해결하지 못함 |
 | 블루투스 통화, 카메라 | 확인한 기록 없음 |
 
-시험 환경: LM-V500N, [LineageOS 24.0 비공식 2026-12-30 핫픽스](https://xdaforums.com/t/rom-unofficial-17-flashlmdd-lineageos-24-0-hotfix-2026-12-30-lg-v50-thinq-5g.4815583/)(pipecitooficial, Android 17), [PityKernel v1.4](https://github.com/pipeprogamer89/PityKernel)와 이를 고친 이전 포크(`4.14.357`, 지금은 배포하지 않음), KernelSU-Next 3.4.2, VoLTE 앱 a17.4, 지문 fp2. 자세한 값은 [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte#시험-환경)에 있습니다.
+시험 환경: LM-V500N, [LineageOS 24.0 비공식 2026-12-30 핫픽스](https://xdaforums.com/t/rom-unofficial-17-flashlmdd-lineageos-24-0-hotfix-2026-12-30-lg-v50-thinq-5g.4815583/)(pipecitooficial, Android 17), [PityKernel v1.4](https://github.com/pipeprogamer89/PityKernel)와 이를 고친 이전 포크(`4.14.357`, 지금은 배포하지 않음), PityKernel v1.5-fork.1(NikGapps core와 함께), KernelSU-Next 3.4.2, VoLTE 앱 a17.4, 지문 fp2. 자세한 값은 [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte#시험-환경)에 있습니다.
 
 ## 알려진 문제
 
