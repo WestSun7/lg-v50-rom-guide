@@ -24,12 +24,11 @@ A ROM update removes both the VoLTE and the fingerprint add-on, so install both 
 
 ## Install the kernel (optional)
 
-The [PityKernel fork](https://github.com/WestSun7/PityKernel) is an unofficial version of PityKernel by Pipe (pipecitooficial). It fixes `ksud` not starting at boot and the install zip losing files. VoLTE and fingerprint do not need it.
+The [PityKernel fork](https://github.com/WestSun7/PityKernel) is an unofficial version of PityKernel v1.5 by Pipe (pipecitooficial). It fixes the install zip losing files and adds English and Korean to the Manager app. VoLTE and fingerprint do not need it.
 
 | Version | Status |
 |---|---|
-| [v1.4-fork.1](https://github.com/WestSun7/PityKernel/releases/tag/v1.4-fork.1) | In use on the V50 |
-| [v1.5-fork.1](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.1) | Pre-release with EROFS turned on. Tested on a PC only, not yet on a V50 |
+| [v1.5-fork.1](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.1) | EROFS is turned on. **Tested on a PC only, not yet on a V50** |
 
 ## Other tasks
 
@@ -55,17 +54,17 @@ Checked on one phone with one KT MVNO line. The VoLTE and fingerprint results ar
 | Banking apps | Do not work. All four we tried showed a rooting message and closed. Not solved yet |
 | Bluetooth calls, camera | No record |
 
-Test setup: LM-V500N, [unofficial LineageOS 24.0, 2026-12-30 hotfix](https://xdaforums.com/t/rom-unofficial-17-flashlmdd-lineageos-24-0-hotfix-2026-12-30-lg-v50-thinq-5g.4815583/) by pipecitooficial (Android 17), [PityKernel v1.4](https://github.com/pipeprogamer89/PityKernel) and [v1.4-fork.1](https://github.com/WestSun7/PityKernel/releases/tag/v1.4-fork.1) (`4.14.357`), KernelSU-Next 3.4.2, VoLTE app a17.4, fingerprint fp2. The full list is in [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte/blob/main/README.en.md).
+Test setup: LM-V500N, [unofficial LineageOS 24.0, 2026-12-30 hotfix](https://xdaforums.com/t/rom-unofficial-17-flashlmdd-lineageos-24-0-hotfix-2026-12-30-lg-v50-thinq-5g.4815583/) by pipecitooficial (Android 17), [PityKernel v1.4](https://github.com/pipeprogamer89/PityKernel) and our earlier fork of it (`4.14.357`, no longer offered), KernelSU-Next 3.4.2, VoLTE app a17.4, fingerprint fp2. The full list is in [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte/blob/main/README.en.md).
 
 ## Known issues
 
 Android 17 runs on the V50 thanks to the developers of this ROM and its kernel. We met the issues below on the 2026-12-30 ROM and PityKernel v1.4.
 
 - **Setup can hang after installing MindTheGapps 17.0.0.** The kernel has EROFS turned off, so Play services goes missing. It is on in PityKernel v1.5 and v1.5-fork.1, but we have not tried MindTheGapps on either.
-- **The manager apps may be missing after installing the PityKernel v1.4 zip.** The files it writes to `/data` are not kept. **Fixed in v1.4-fork.1.**
-- **KernelSU modules do not run at boot on PityKernel v1.4.** **Fixed in v1.4-fork.1.**
+- **The manager apps may be missing after installing the PityKernel v1.4 zip.** The files it writes to `/data` are not kept. Fixed in the fork.
+- **KernelSU modules do not run at boot on PityKernel v1.4.** Fixed in v1.5 and in the fork.
 - **The signal icon stays at one bar.** Only the display is wrong; the real signal was good.
-- **Some boots take about 19 s longer.** Roughly every other boot, on both v1.4 and v1.4-fork.1.
+- **Some boots take about 19 s longer.** Roughly every other boot, on both v1.4 and the earlier fork.
 - **The phone sometimes comes up on 3G after a boot.** VoLTE does not work until it returns to LTE. Turning airplane mode on and off fixed it.
 
 Causes and checks are in [09 Known issues](docs/09-known-issues.md) (Korean).

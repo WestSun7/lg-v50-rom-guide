@@ -10,7 +10,7 @@
 |---|---|
 | 기기 | LM-V500N |
 | ROM | pipecitooficial의 LineageOS 24.0, 2026-12-30 빌드 (XDA 스레드 4815583). 부팅됨 |
-| 커널 | [PityKernel 포크](https://github.com/WestSun7/PityKernel) v1.4-fork.1 (4.14.357), KernelSU-Next 3.4.2. 부팅 때 `ksud` 실행됨. v1.5-fork.1(EROFS 켜짐)은 시험판이며 V50에서 시험 전 |
+| 커널 | [PityKernel 포크](https://github.com/WestSun7/PityKernel) v1.4-fork.1 (4.14.357), KernelSU-Next 3.4.2. 부팅 때 `ksud` 실행됨. 이 버전의 릴리스는 2027-01-01에 삭제해 내려받을 수 없음. 지금 배포하는 것은 [v1.5-fork.1](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.1)(EROFS 켜짐)이며 V50에서 시험 전 |
 | VoLTE | [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte) a17.4 ([설치 방법](https://github.com/WestSun7/lg-v50-volte#설치)). KT 알뜰폰 LTE에서 통화, 문자, MMS 됨. 시험 항목과 남은 문제는 그 저장소의 README가 기준 |
 | 지문 | [lg-v50-fingerprint](https://github.com/WestSun7/lg-v50-fingerprint) fp2. 등록과 잠금 해제 됨, 재부팅 뒤에도 됨. ROM을 업데이트하면 다시 설치. 시험 항목은 그 저장소의 README가 기준 |
 | 구글 앱 | 없음 |
