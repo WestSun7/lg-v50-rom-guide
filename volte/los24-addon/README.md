@@ -4,10 +4,10 @@
 
 | | |
 |---|---|
-| **설치 방법** | **[lg-v50-volte의 설치](https://github.com/WestSun7/lg-v50-volte#설치)** |
-| **내려받기** | **[a17.4 릴리스](https://github.com/WestSun7/lg-v50-volte/releases/tag/a17.4)** (시험판) |
+| **설치 방법** | **[addons/volte/README.md의 설치](../../addons/volte/README.md#설치)** |
+| **내려받기** | **[통합 릴리스(Releases)](https://github.com/WestSun7/lg-v50-rom-guide/releases/latest)** (`v50-volte-los24-a17.4-install.zip`) |
 | 안 될 때 | [증상별로 해 볼 것](INSTALL.md) |
-| 되는 기능과 시험 결과 | [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte#되는-기능과-시험-결과) |
+| 되는 기능과 시험 결과 | [addons/volte/README.md](../../addons/volte/README.md#되는-기능과-시험-결과) |
 
 KT 알뜰폰 한 회선에서 LTE 통화, 문자, 사진 문자(MMS)가 됩니다. SKT와 LG U+는 시험 전입니다. **긴급전화(112·119)가 안 될 수 있으니** 다른 전화기를 함께 두고, 긴급번호로 시험하지 마세요.
 
@@ -21,7 +21,7 @@ LTE에서 통화하려면 VoLTE를 처리하는 앱(IMS)이 필요한데, Lineag
 4. 커널이 부팅 때 KernelSU 모듈을 실행하지 못해, 리커버리 zip으로 시스템에 직접 넣었습니다.
 5. KT에서 문자, 끊기, 거절, 연결음, 긴 통화의 문제를 차례로 고쳤습니다.
 
-각 문제의 원인은 [docs/05-volte.md](../../docs/05-volte.md#kt에서-고친-통화-문제-실기기-2026-12-31)에, 소스는 [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte)에 있습니다.
+각 문제의 원인은 [docs/05-volte.md](../../docs/05-volte.md#kt에서-고친-통화-문제-실기기-2026-12-31)에, 소스는 [addons/volte/](../../addons/volte)에 있습니다.
 
 ## 버전
 

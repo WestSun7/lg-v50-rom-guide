@@ -1,6 +1,6 @@
 # AI 작업 지침: LG V50 ThinQ (flashlmdd) 커스텀 ROM
 
-이 저장소는 V50용 ROM, 커널, 매니저 앱, VoLTE를 만들 때 조사를 처음부터 반복하지 않기 위한 문서입니다. ROM과 커널의 소스는 없습니다. VoLTE 소스는 [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte)에 있습니다.
+이 저장소는 V50용 ROM, 커널, 매니저 앱, VoLTE를 만들 때 조사를 처음부터 반복하지 않기 위한 문서입니다. ROM과 커널의 소스는 없습니다. VoLTE·지문·추가 모듈 소스는 이 저장소의 [addons/](addons)에 있습니다.
 
 ## 시작 순서
 
@@ -35,6 +35,6 @@
 
 - `docs/00-status.md`와 해당 문서를 고칩니다. ROM과 커널의 문제는 `docs/09-known-issues.md`에 적습니다.
 - `README.md`와 `volte/los24-addon/`의 문서는 영어판도 함께 고칩니다.
-- VoLTE의 소스, 릴리스, 설치 방법, 시험 결과는 `lg-v50-volte`에만 두고 여기서는 연결합니다. 증상별 대처(`volte/los24-addon/INSTALL.md`)와 KT에서 알아낸 것(`docs/05-volte.md`)은 여기에 둡니다.
+- VoLTE·지문·카메라 무음·5G 로고 불 끄기·부트로더 경고 제거의 소스는 `addons/`에, 배포 zip은 이 저장소의 Releases에 함께 관리합니다. 증상별 대처(`volte/los24-addon/INSTALL.md`)와 KT에서 알아낸 것(`docs/05-volte.md`)도 여기에 둡니다.
 - 새 VoLTE zip을 내면 릴리스 링크와 `manifests/v50-ims.xml`의 태그를 바꿉니다.
 - 실패한 시도도 이유와 함께 남깁니다.

@@ -4,10 +4,10 @@
 
 | | |
 |---|---|
-| **How to install** | **[Install steps in lg-v50-volte](https://github.com/WestSun7/lg-v50-volte/blob/main/README.en.md#install)** |
-| **Download** | **[a17.4 release](https://github.com/WestSun7/lg-v50-volte/releases/tag/a17.4)** (test build) |
+| **How to install** | **[Install steps in addons/volte/README.en.md](../../addons/volte/README.en.md#install)** |
+| **Download** | **[Latest Release](https://github.com/WestSun7/lg-v50-rom-guide/releases/latest)** (`v50-volte-los24-a17.4-install.zip`) |
 | If it does not work | [What to try for each symptom](INSTALL.en.md) |
-| What works, test results | [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte/blob/main/README.en.md#what-works-and-how-it-was-tested) |
+| What works, test results | [addons/volte/README.en.md](../../addons/volte/README.en.md#what-works-and-how-it-was-tested) |
 
 Calls, texts and picture messages (MMS) work over LTE on one KT MVNO line. SKT and LG U+ are untested. **Emergency calls may not connect**, so keep another phone at hand and never test with an emergency number.
 
@@ -21,7 +21,7 @@ Calls over LTE need an app that handles VoLTE (IMS), and LineageOS does not have
 4. The kernel does not run KernelSU modules at boot, so a recovery zip writes the app straight into the system.
 5. On KT, we then fixed texts, hanging up, declined calls, ringback and long calls one by one.
 
-The cause of each problem is in [docs/05-volte.md](../../docs/05-volte.md) (Korean), and the source is in [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte).
+The cause of each problem is in [docs/05-volte.md](../../docs/05-volte.md) (Korean), and the source is in [addons/volte/](../../addons/volte).
 
 ## Versions
 

@@ -1,0 +1,756 @@
+#!/sbin/sh
+# Modified 2026-12 for the LG V50 on LineageOS 24; see V50-CHANGES.md.
+# Recovery installer — joan-volte (no Magisk, no CIL append).
+# Targets AOSP-based ROMs on Android 15 (SDK 35). No ROM-specific checks.
+#
+# v7.5: merges v7.1-v7.4 (contributed by a tester working an InfinityX
+# install, who found the ENOSPC cause and sent back a fixed installer)
+# with the dm-verity reporting this tree had added in parallel. The
+# unlock path keeps UNLOCK_WHY, so a refusal still names which of its
+# paths it took, and the failure message hangs the verity guidance off a
+# clear that was REFUSED rather than off ro.boot.veritymode. The SDK gate
+# refuses an older platform and only warns about a newer one.
+#
+# v7.4: fixes the "writable but refuses a write" abort on a nearly full
+# ext4 system. The write fails with ENOSPC while free blocks remain,
+# because ext4 holds back reserved_clusters that even root cannot
+# allocate. On a failed write test the reserve is set to 0 (runtime
+# only, resets at the next mount) and the write is retried. The write
+# probe now gets its errno from dd instead of touch.
+#
+# v7.3: on a write failure the errno now comes from touch (the recovery
+# shell prints none), and the log gets probes: touch/mkdir/dd on the
+# partition with a /tmp control, SELinux mode and avc lines, directory
+# context and attributes, and the ext4 features and state.
+#
+# v7.2: every ui_print line is also appended to /tmp/joan-volte.log
+# (recovery ramdisk; pull with adb before rebooting).
+#
+# v7.1: a failed write test now reports the real error text, the block
+# device's read-only state (sysfs force_ro/ro and blockdev) and the
+# relevant dmesg lines. unlock_device also tries blockdev --setrw when
+# sysfs has no force_ro node.
+#
+# v7: retargeted to AOSP Android 15. Detects EROFS and ext4 shared_blocks
+# and aborts with a specific error, handles system_ext as its own
+# (optional) partition, and refuses system images other than TARGET_SDK.
+#
+# v6: SAR/verity-safe. On system-as-root devices (all joan variants),
+# /system is a read-only dm-verity logical partition. A blind
+# "mount -o rw,remount /" fails in recovery and v5's writes then landed
+# in the recovery ramdisk: exit 0, "Install completed", nothing installed
+# after reboot (observed on H932 2026-08-29, cache/recovery/last_log).
+# v6 verifies every write landed on the real block device and errors
+# loudly instead.
+OUTFD="/proc/self/fd/$2"
+ZIP="$3"
+TMP=/tmp/joan-volte
+# Kept outside $TMP, which is wiped at the start of every run.
+LOG=/tmp/joan-volte.log
+
+# SDK level of the system image this package is built for (37 = Android 17).
+TARGET_SDK=37
+
+ui_print() {
+  echo "ui_print $1" > "$OUTFD"
+  echo "ui_print" > "$OUTFD"
+  echo "$1" >> "$LOG" 2>/dev/null
+}
+
+# Set once the priv-app apk is on disk, cleared once everything it needs
+# to boot is also on disk. While it is set, an abort must undo it.
+ROLLBACK_APK=""
+
+error() {
+  # A half-installed priv-app does not fail politely: with
+  # ro.control_privapp_permissions=enforce, an apk requesting privileged
+  # permissions whose allowlist is missing is a FATAL BOOT ERROR, so a
+  # flash that ran out of space between the two leaves a device that will
+  # not come up. That is not hypothetical -- it is what an InfinityX
+  # handset with 805 free blocks did.
+  #
+  # So an install that cannot finish puts the device back rather than
+  # leaving it half done. Failing to flash is recoverable; failing to
+  # boot is not.
+  if [ -n "$ROLLBACK_APK" ]; then
+    rm -rf "$ROLLBACK_APK"
+    ui_print "  rolled back the priv-app: a partial install does not boot"
+  fi
+  ui_print "ERROR: $1"
+  # Recovery shows the error; the flash genuinely failed.
+  exit 1
+}
+
+need_file() {
+  f="$1"
+  min="$2"
+  [ -f "$f" ] || error "missing $f"
+  sz=$(wc -c < "$f" | tr -d ' ')
+  ui_print "  $(basename $f) ($sz bytes)"
+  [ "$sz" -ge "$min" ] || error "$(basename $f) too small ($sz)"
+}
+
+copy_file() {
+  src="$1"
+  dst="$2"
+  mode="$3"
+  con="$4"
+  mkdir -p "$(dirname "$dst")"
+  cat "$src" > "$dst" || error "write $dst"
+  chmod "$mode" "$dst"
+  sz1=$(wc -c < "$src" | tr -d ' ')
+  sz2=$(wc -c < "$dst" | tr -d ' ')
+  [ "$sz1" = "$sz2" ] || error "size mismatch $dst ($sz2 != $sz1)"
+  # Read-back proof: a ramdisk/failed mount can accept a write and a
+  # size check but serve different bytes. Compare the actual content.
+  if ! cmp -s "$src" "$dst"; then
+    error "readback mismatch $dst (wrote to wrong filesystem?)"
+  fi
+  chcon "$con" "$dst" 2>/dev/null || true
+}
+
+echo "=== joan-volte run $(date) ===" >> "$LOG" 2>/dev/null
+ui_print "V50 VoLTE for LineageOS 24 (joan-volte v7.5 installer)"
+
+rm -rf "$TMP"
+mkdir -p "$TMP"
+unzip -o "$ZIP" -d "$TMP" || error "unzip failed"
+
+need_file "$TMP/app/joan-ims.apk" 5000
+
+# --- Mount the real partitions -----------------------------------------
+# Recovery does not mount /system or /product for a sideload on this
+# device: in recovery / is the rootfs ramdisk and /system/priv-app does
+# not exist at all. v5 wrote there anyway, into the ramdisk, and the
+# files were gone at reboot -- "Install completed with status 0" and
+# nothing installed. v6 refused, correctly, but could not install either.
+#
+# The partitions are logical (dynamic/super). Recovery creates them as
+# /dev/block/mapper/<name>. Some recoveries mount them read-write with
+# dm-verity out of the way (observed: LineageOS recovery on US998); that
+# is a property of the recovery, not a rule, which unlock_device below
+# exists to handle. Some ROMs ship EROFS, or ext4 with shared_blocks,
+# which no recovery can mount read-write; mount_part detects both and
+# aborts with a specific error.
+SYSMNT=/mnt/joan_system
+PRODMNT=/mnt/joan_product
+SYSEXTMNT=/mnt/joan_system_ext
+TMPDM=$(stat -c %d /tmp 2>/dev/null)
+# /tmp can be a tmpfs of its own, so the root filesystem is checked too.
+ROOTDM=$(stat -c %d / 2>/dev/null)
+
+# Clear the read-only flag on a device-mapper node.
+#
+# A logical partition is a dm-linear device, and the bootloader hands it
+# over with force_ro set. Nothing in a sideload clears it. The filesystem
+# then mounts and REPORTS rw while every write returns EROFS, which is
+# exactly the "writable but the write failed" branch further down.
+#
+# That is not hypothetical. An InfinityX install was refused on a system
+# partition holding 3.14 MiB and 132 free inodes -- about fifteen times
+# what this package needs -- and the refusal was read as the ROM being
+# full. Measured from the ext4 superblocks afterwards: system 805 free
+# blocks, product 1136, system_ext 495, against a payload of roughly
+# 210 KB and 8 inodes, with 2.25 GiB still unallocated inside super.
+# Space was never the problem.
+#
+# Best effort and silent by design: a device with static partitions has
+# no dm node and nothing to do, a recovery that already handed us a
+# writable device is untouched, and a failure here changes nothing --
+# the write test still decides whether we install.
+#
+# UNLOCK_WHY records what was actually observed, because this returns
+# false for four different reasons and the failure message used to assert
+# only one of them. An InfinityX report (alpha49) came back saying the dm
+# node "could not be cleared" when the truth might equally have been that
+# there was no dm node, no read-only indicator at all, or a node already
+# writable. One screenshot should be enough to tell those apart.
+UNLOCK_WHY=""
+
+# The bootloader's verity mode. Context for a failure message only: it is
+# the kernel cmdline, not a statement about how /system is mapped, and a
+# check that treated it as one very nearly shipped. See the failure
+# branch in mount_part.
+verity_mode() {
+  getprop ro.boot.veritymode 2>/dev/null
+}
+
+unlock_device() {
+  ud_dev=$(readlink -f "$1" 2>/dev/null)
+  [ -n "$ud_dev" ] || ud_dev="$1"
+  UNLOCK_WHY="dev=${ud_dev:-none}"
+  case "$ud_dev" in
+    */dm-*) ;;
+    *) UNLOCK_WHY="$UNLOCK_WHY not-a-dm-node"; return 1 ;;
+  esac
+  # Read-only by any of sysfs force_ro, sysfs ro, or blockdev. A recovery
+  # can lack the force_ro node and still have blockdev, so a missing node
+  # must not end the attempt.
+  ud_ro="/sys/block/${ud_dev##*/}/force_ro"
+  if dev_is_ro "$ud_dev"; then
+    :
+  elif [ -f "$ud_ro" ] || blockdev --getro "$ud_dev" >/dev/null 2>&1; then
+    UNLOCK_WHY="$UNLOCK_WHY already-writable"
+    return 1
+  else
+    # Nothing on this recovery can say. That is not the same as writable,
+    # so it gets its own token rather than being filed under one.
+    UNLOCK_WHY="$UNLOCK_WHY no-ro-indicator"
+    return 1
+  fi
+  echo 0 > "$ud_ro" 2>/dev/null || true
+  # Some recoveries ship blockdev and not a writable sysfs, some the
+  # reverse. Try both, then believe only what reads back.
+  blockdev --setrw "$ud_dev" 2>/dev/null || true
+  if dev_is_ro "$ud_dev"; then
+    UNLOCK_WHY="$UNLOCK_WHY clear-refused"
+    return 1
+  fi
+  UNLOCK_WHY="$UNLOCK_WHY cleared"
+  return 0
+}
+
+# The block device currently backing a mount point, or empty.
+device_of() {
+  mount | grep " $1 " | head -1 | cut -d" " -f1
+}
+
+# Read-only state of a block device as one line, for logs. "-" means
+# that source does not exist on this recovery.
+ro_state() {
+  rs_dev=$(readlink -f "$1" 2>/dev/null)
+  [ -n "$rs_dev" ] || rs_dev="$1"
+  rs_n="${rs_dev##*/}"
+  rs_f=$(cat "/sys/block/$rs_n/force_ro" 2>/dev/null) || rs_f="-"
+  rs_r=$(cat "/sys/block/$rs_n/ro" 2>/dev/null) || rs_r="-"
+  rs_b=$(blockdev --getro "$rs_dev" 2>/dev/null) || rs_b="-"
+  echo "$rs_dev force_ro=$rs_f ro=$rs_r blockdev=$rs_b"
+}
+
+# True if any read-only indicator for the device says 1.
+dev_is_ro() {
+  case "$(ro_state "$1")" in
+    *force_ro=1*|*" ro=1"*|*blockdev=1*) return 0 ;;
+  esac
+  return 1
+}
+
+# Try the 5-byte write. On failure, WERR holds the reason. The recovery
+# shell prints no message for a failed redirection, so ask dd, which
+# reports the errno through libc. (touch is no good here: creating the
+# file needs only an inode, so it succeeds when the data write hits
+# ENOSPC.)
+write_probe() {
+  if echo joan > "$1" 2>/dev/null; then
+    WERR=""
+    return 0
+  fi
+  WERR=$(dd if=/dev/zero of="$1" bs=1 count=5 2>&1)
+  wp_rc=$?
+  if [ "$wp_rc" = "0" ]; then
+    WERR="echo failed but dd wrote 5 bytes"
+  else
+    WERR=$(echo "$WERR" | head -1)
+  fi
+  return 1
+}
+
+# Log stdin line by line, prefixed with $1.
+log_lines() {
+  while IFS= read -r ll_l; do
+    ui_print "  $1: $ll_l"
+  done
+}
+
+# Run a command and log its combined output and exit status on one line.
+# usage: probe <label> <command> [args...]
+probe() {
+  pr_label="$1"
+  shift
+  pr_out=$("$@" 2>&1)
+  pr_rc=$?
+  ui_print "  probe $pr_label: rc=$pr_rc $(echo "$pr_out" | tr '\n' ' ')"
+}
+
+# Evidence for a write that failed on a filesystem that claims rw.
+# $1 = block device, $2 = mount point.
+write_diag() {
+  ui_print "  diag: $(grep " $2 " /proc/mounts | head -1)"
+  ui_print "  diag: block device $(ro_state "$1")"
+
+  # The same three operations on the partition, plus one on the ramdisk
+  # as a control: if the control fails too, the probes prove nothing.
+  probe tmp-touch touch /tmp/.joan_probe
+  probe touch touch "$2/.joan_probe_t"
+  probe mkdir mkdir "$2/.joan_probe_d"
+  probe dd dd if=/dev/zero of="$2/.joan_probe_z" bs=1024 count=1
+  rm -rf /tmp/.joan_probe "$2/.joan_probe_t" "$2/.joan_probe_d" \
+         "$2/.joan_probe_z" "$wt" 2>/dev/null
+
+  # Directory context, mode and attributes (an immutable flag would do it).
+  probe ls ls -ldZ "$2"
+  probe lsattr lsattr -d "$2"
+  probe getenforce getenforce
+  rc_dev=$(readlink -f "$1" 2>/dev/null)
+  probe reserved_clusters cat "/sys/fs/ext4/${rc_dev##*/}/reserved_clusters"
+
+  # ext4 features and state; try dumpe2fs, fall back to tune2fs.
+  d_out=$(dumpe2fs -h "$1" 2>&1)
+  case "$d_out" in
+    *"Filesystem features"*) ;;
+    *) d_out=$(tune2fs -l "$1" 2>&1) ;;
+  esac
+  echo "$d_out" | grep -iE 'features|state|reserved|free|not found|no such' \
+    | log_lines ext4
+
+  dmesg 2>/dev/null | grep -iE 'ext4-fs|erofs|verity|dm-[0-9]|i/o error' \
+    | grep -v 'init:' | tail -8 | log_lines dmesg
+  dmesg 2>/dev/null | grep -i 'avc:' | tail -5 | log_lines avc
+}
+
+# The filesystem type of a mount point (ext4, erofs, ...), or empty.
+fstype_of() {
+  grep " $1 " /proc/mounts | head -1 | cut -d" " -f3
+}
+
+# True if an ext4 device carries the shared_blocks feature. Such a
+# filesystem is deduplicated and the kernel refuses to mount it rw.
+# Best effort: needs dumpe2fs or tune2fs in the recovery, and reports
+# false if neither is there.
+has_shared_blocks() {
+  { dumpe2fs -h "$1" 2>/dev/null; tune2fs -l "$1" 2>/dev/null; } \
+    | grep -q shared_blocks
+}
+
+# ext4 holds back reserved_clusters (up to 4096 blocks by default) that
+# even root cannot allocate from. On a nearly full read-mostly partition
+# that is more than what is free, so data writes fail with ENOSPC while
+# df and the superblock still report free blocks and inodes. Observed on
+# US998 system: 805 free blocks, 0 root-reserved, every mkdir and dd
+# failed; echo 0 > reserved_clusters made the same write succeed.
+# The setting is runtime only and is restored at the next mount.
+# Returns 0 if it lowered the reserve.
+release_ext4_reserve() {
+  rr_dev=$(readlink -f "$1" 2>/dev/null)
+  [ -n "$rr_dev" ] || rr_dev="$1"
+  rr_f="/sys/fs/ext4/${rr_dev##*/}/reserved_clusters"
+  [ -f "$rr_f" ] || return 1
+  rr_old=$(cat "$rr_f" 2>/dev/null)
+  [ -n "$rr_old" ] && [ "$rr_old" != "0" ] || return 1
+  echo 0 > "$rr_f" 2>/dev/null || return 1
+  [ "$(cat "$rr_f" 2>/dev/null)" = "0" ] || return 1
+  ui_print "  $name: ext4 reserved_clusters $rr_old -> 0 (runtime only, resets at next mount)"
+  return 0
+}
+
+# Failure inside mount_part. A required partition aborts the install; an
+# optional one warns, releases anything it mounted itself, and returns 1
+# so the caller can skip it.
+fail() {
+  if [ "$MP_OPTIONAL" = "1" ]; then
+    ui_print "  WARNING: $1"
+    ui_print "  Skipping $name."
+    if [ "$MP_OWNED" = "1" ] && mount | grep -q " $mp "; then
+      umount "$mp" 2>/dev/null
+    fi
+    MP_RESULT=""
+    MP_OWNED=0
+    return 1
+  fi
+  error "$1"
+}
+
+# mount_part <name> <mountpoint> [optional]
+# Sets MP_RESULT (where it ended up mounted, empty if skipped) and
+# MP_OWNED (1 if we mounted it and must unmount it). Returns 1 only when
+# an optional partition was skipped.
+# The active A/B slot suffix ("_a" / "_b"), or empty on a device with
+# no slots.
+#
+# joan's partitions are logical, so /dev/block/mapper/system is the
+# active slot already and the suffix never mattered. An A/B device with
+# static partitions has no mapper node and no unsuffixed by-name entry:
+# the LG V50 (flashlmdd) exposes only by-name/system_a and system_b, and
+# the lookup below found neither and reported "cannot mount system".
+#
+# The property first; the kernel cmdline second, because a recovery is
+# entitled not to publish the property. androidboot.slot is the older
+# spelling and carries no underscore.
+slot_suffix() {
+  ss=$(getprop ro.boot.slot_suffix 2>/dev/null)
+  if [ -z "$ss" ]; then
+    ss=$(tr ' ' '\n' < "${CMDLINE:-/proc/cmdline}" 2>/dev/null \
+      | sed -n 's/^androidboot\.slot_suffix=//p' | head -1)
+  fi
+  if [ -z "$ss" ]; then
+    ss=$(tr ' ' '\n' < "${CMDLINE:-/proc/cmdline}" 2>/dev/null \
+      | sed -n 's/^androidboot\.slot=//p' | head -1)
+    [ -n "$ss" ] && ss="_$ss"
+  fi
+  case "$ss" in
+    _a|_b) echo "$ss" ;;
+  esac
+}
+SLOT=$(slot_suffix)
+
+mount_part() {
+  name="$1"
+  mp="$2"
+  MP_OPTIONAL=0
+  [ "$3" = "optional" ] && MP_OPTIONAL=1
+  MP_RESULT="$mp"
+  MP_OWNED=0
+  mkdir -p "$mp"
+  if mount | grep -q " $mp "; then
+    MP_OWNED=1
+  else
+    found=0
+    for dev in /dev/block/mapper/$name /dev/block/by-name/$name \
+               ${SLOT:+/dev/block/by-name/$name$SLOT}; do
+      [ -b "$dev" ] || continue
+      found=1
+      real=$(readlink -f "$dev" 2>/dev/null)
+      [ -n "$real" ] || real="$dev"
+      if unlock_device "$real"; then
+        ui_print "  cleared the read-only flag on $name ($real)"
+      fi
+      # Recovery mounts /system itself, to read otacerts.zip while it
+      # verifies the package signature. ext4 refuses a second rw mount of
+      # a device it already holds read-only, so a plain "mount -o rw"
+      # here failed with "cannot mount system" -- intermittently, since it
+      # depends on whether recovery has let go by the time we run.
+      # Observed on US998 2026-09-14: same zip, same state, sideload
+      # failed while the identical run from a recovery shell succeeded.
+      # Reuse recovery's mount rather than compete for the device.
+      cur=$(mount | grep "^$real " | head -1 | sed "s/^[^ ]* on \\(.*\\) type .*/\\1/")
+      if [ -n "$cur" ] && [ "$cur" != "/" ]; then
+        mount -o rw,remount "$cur" 2>/dev/null || true
+        MP_RESULT="$cur"
+        ui_print "  $name is already mounted at $cur; reusing that mount"
+        break
+      fi
+      if mount -o rw "$dev" "$mp" 2>/dev/null; then
+        MP_OWNED=1
+        break
+      fi
+    done
+    if [ "$found" = "0" ] && [ "$MP_OPTIONAL" = "1" ]; then
+      ui_print "  no $name partition on this device; nothing to do there"
+      MP_RESULT=""
+      return 1
+    fi
+  fi
+  mp="$MP_RESULT"
+  mount | grep -q " $mp " \
+    || { fail "cannot mount $name (looked in /dev/block/mapper and by-name)" || return 1; }
+  mount -o rw,remount "$mp" 2>/dev/null || true
+
+  # It must not be the recovery ramdisk. /tmp is unambiguously the
+  # ramdisk, so this needs no assumption about what / is on SAR.
+  dm=$(stat -c %d "$mp" 2>/dev/null)
+  ui_print "  $name st_dev=$dm /tmp=$TMPDM /=$ROOTDM"
+  if [ -z "$dm" ] || [ "$dm" = "$TMPDM" ] || [ "$dm" = "$ROOTDM" ]; then
+    fail "$name resolved to the recovery ramdisk; refusing to write" || return 1
+  fi
+
+  # EROFS and squashfs are read-only by construction. No flag, remount or
+  # unlock changes that, so say so now instead of failing the write test
+  # with a message that points at the wrong thing.
+  fs=$(fstype_of "$mp")
+  ui_print "  $name filesystem: ${fs:-unknown}"
+  case "$fs" in
+    erofs|squashfs)
+      fail "$name is $fs, a read-only filesystem; this package cannot be installed in place. Include its files in the ROM build instead (see upstream/VOLTE-PLATFORM-SETUP.md)." \
+        || return 1
+      ;;
+  esac
+
+  wt="$mp/.joan_write_test"
+  if ! write_probe "$wt"; then
+    ui_print "  $name write failed: ${WERR:-no error text}"
+    ui_print "  $name block device: $(ro_state "$(device_of "$mp")")"
+    # A mount that claims rw and refuses a five-byte write is often a
+    # read-only dm node underneath. Clear it and try once more before
+    # blaming the filesystem for something it is not doing.
+    if unlock_device "$(device_of "$mp")"; then
+      ui_print "  $name cleared its read-only flag, retrying"
+      mount -o rw,remount "$mp" 2>/dev/null || true
+    fi
+    # ENOSPC with free blocks left: see release_ext4_reserve.
+    release_ext4_reserve "$(device_of "$mp")" || true
+  fi
+  if write_probe "$wt"; then
+    got=$(cat "$wt" 2>/dev/null)
+    rm -f "$wt"
+    [ "$got" = "joan" ] || { fail "$name failed write readback" || return 1; }
+  else
+    # Distinguish the causes, because they need different answers and
+    # guessing sent me chasing verity when /odm was simply full.
+    # No awk in recovery -- this used to print nothing at all.
+    free=$(df -k "$mp" 2>/dev/null | tail -1 | tr -s " " | cut -d" " -f4)
+    if mount | grep " $mp " | grep -q "[(,]ro[,)]"; then
+      if [ "$fs" = "ext4" ] && has_shared_blocks "$(device_of "$mp")"; then
+        fail "$name is ext4 with the shared_blocks feature, which the kernel will not mount read-write; this package cannot be installed in place. Include its files in the ROM build instead (see upstream/VOLTE-PLATFORM-SETUP.md)." \
+          || return 1
+      else
+        fail "$name is mounted read-only; cannot install" || return 1
+      fi
+    else
+      inodes=$(df -ki "$mp" 2>/dev/null | tail -1 | tr -s " " | cut -d" " -f4)
+      write_diag "$(device_of "$mp")" "$mp"
+      hint=""
+      if dev_is_ro "$(device_of "$mp")"; then
+        # force_ro and dm-verity look identical from here and need
+        # opposite answers. force_ro is a logical partition the bootloader
+        # handed over read-only: clearing it makes writes land, and that
+        # was just tried. A verity target is a hash-verified read-only
+        # mapping with no flag that makes it writable -- a write that did
+        # land would only make the next read fail verification. An
+        # InfinityX tester reported a dm-verity error on dm-0, which is
+        # the device saying exactly that.
+        #
+        # ro.boot.veritymode is NOT how to tell them apart: the joan
+        # bench, where installs work, also reports veritymode=enforcing,
+        # and its dm-0 is a plain dm-linear partition that clears and
+        # mounts rw. So it is printed as context and never as a verdict,
+        # and the guidance hangs off the clear that was refused.
+        hint=" The block device is still read-only after the clear was tried (unlock: ${UNLOCK_WHY:-not-attempted}, veritymode: $(verity_mode)). That is what a dm-verity target looks like from here. If it is verity, no zip installs in place: use adb -- adb root; adb disable-verity; adb reboot; then adb root; adb remount; adb push -- or build these files into the ROM."
+      fi
+      fail "$name reports writable but refuses a 5-byte write: ${WERR:-no error text}. (${free:-?} KB and ${inodes:-?} inodes free; this package needs about 210 KB and 8 inodes.)$hint Report the diag and dmesg lines above." \
+        || return 1
+    fi
+  fi
+}
+
+ui_print "Mounting system"
+mount_part system "$SYSMNT"
+SYSMNT="$MP_RESULT"; SYSMNT_OWNED="$MP_OWNED"
+ui_print "Mounting product"
+mount_part product "$PRODMNT"
+PRODMNT="$MP_RESULT"; PRODMNT_OWNED="$MP_OWNED"
+# system_ext is a separate logical partition on Android 12+ and only
+# needed to clear stale files from older installs, so it is optional.
+ui_print "Mounting system_ext"
+mount_part system_ext "$SYSEXTMNT" optional
+SYSEXTMNT="$MP_RESULT"; SYSEXTMNT_OWNED="$MP_OWNED"
+# system-as-root: the partition root is /, and the /system tree sits in
+# a system/ subdirectory of it.
+SYS="$SYSMNT/system"
+[ -d "$SYS/priv-app" ] || error "$SYS/priv-app missing; unexpected system layout"
+
+# Refuse a system image this package was not built for. Read it from the
+# mounted system, not getprop: in recovery getprop describes the recovery.
+SDK=$(grep '^ro.system.build.version.sdk=' "$SYS/build.prop" 2>/dev/null | head -1 | cut -d= -f2 | tr -d '\r ')
+[ -n "$SDK" ] || SDK=$(grep '^ro.build.version.sdk=' "$SYS/build.prop" 2>/dev/null | head -1 | cut -d= -f2 | tr -d '\r ')
+[ -n "$SDK" ] || error "cannot read the SDK level from $SYS/build.prop"
+ui_print "  system SDK level: $SDK (this package targets $TARGET_SDK)"
+# Refuse an OLDER platform: the ImsService calls APIs that are simply
+# absent there, and the failure would land after the install, as a
+# service that never starts. A NEWER one is untested, not known-broken,
+# and a tester on the next Android release should be able to try it and
+# report -- which is what an alpha is for.
+case "$SDK" in
+  ''|*[!0-9]*) error "system SDK level \"$SDK\" from $SYS/build.prop is not a number" ;;
+esac
+if [ "$SDK" -lt "$TARGET_SDK" ]; then
+  error "system SDK level is $SDK; this package needs $TARGET_SDK or newer (Android 17), whose ImsService APIs it calls"
+elif [ "$SDK" -gt "$TARGET_SDK" ]; then
+  ui_print "  WARNING: system SDK $SDK is newer than the $TARGET_SDK this was built against; installing anyway -- report anything odd."
+fi
+
+mkdir -p "$SYS/priv-app/JoanIms"
+chmod 755 "$SYS/priv-app/JoanIms" 2>/dev/null || true
+
+ui_print "Removing joan-ims loopback listener"
+rm -f "$SYS/bin/joan-ims" "$SYS/bin/joan-ims-ua" \
+      "$SYS/etc/init/joan-ims.rc" "$SYS/etc/init/joan-imsd.rc"
+if [ -n "$SYSEXTMNT" ]; then
+  rm -f "$SYSEXTMNT/bin/joan-ims-ua" \
+        "$SYSEXTMNT/etc/init/joan-ims.rc"
+fi
+
+# The allowlist goes down FIRST, and the apk second.
+#
+# The apk is what makes the allowlist load-bearing: until it exists,
+# nothing requests a privileged permission and the allowlist is inert.
+# Writing them the other way round meant a flash that ran out of space
+# between the two left an apk with no allowlist, which does not boot.
+# Ordered this way, the same failure leaves an unused file.
+if [ -f "$TMP/etc/permissions/org.joan.ims.xml" ]; then
+  copy_file "$TMP/etc/permissions/org.joan.ims.xml" \
+    "$SYS/etc/permissions/org.joan.ims.xml" 644 u:object_r:system_file:s0
+fi
+ui_print "Installing ImsService priv-app"
+# From here until the install completes, an abort removes it again. Armed
+# before the copy: a copy that runs out of space leaves a partial apk.
+ROLLBACK_APK="$SYS/priv-app/JoanIms"
+copy_file "$TMP/app/joan-ims.apk" "$SYS/priv-app/JoanIms/JoanIms.apk" 644 u:object_r:system_file:s0
+# Date the apk after anything Android has cached about it.
+#
+# A recovery with no clock writes files dated 1970. Android keeps a parsed
+# copy of every system package and trusts it for as long as the apk is
+# OLDER than that copy, so an apk dated 1970 is never read again: the new
+# code runs, but the system goes on believing the manifest of the first
+# install. Measured on the V50, 2026-12-15: build kr10 (versionCode 95)
+# running, the package manager reporting versionCode 85 from 2026-12-11,
+# and two permissions added since then never granted.
+#
+# A fixed date ahead of any clock the handset will show makes the apk
+# newer than every cached copy, so each install is read. Not fatal: an
+# install that cannot be dated is the install we had before.
+APK_STAMP=2145916800   # 2038-01-01 00:00:00 UTC
+if touch -d "@$APK_STAMP" "$SYS/priv-app/JoanIms/JoanIms.apk" 2>/dev/null \
+    || touch -t 203801010000 "$SYS/priv-app/JoanIms/JoanIms.apk" 2>/dev/null; then
+  touch -d "@$APK_STAMP" "$SYS/priv-app/JoanIms" 2>/dev/null \
+    || touch -t 203801010000 "$SYS/priv-app/JoanIms" 2>/dev/null || true
+  echo "apk dated $(ls -l "$SYS/priv-app/JoanIms/JoanIms.apk" 2>/dev/null)" >> "$LOG" 2>/dev/null
+else
+  ui_print "note: could not date the apk; a changed manifest may not be read"
+  echo "apk date: touch failed" >> "$LOG" 2>/dev/null
+fi
+# The runtime permission behind utran-cell-id-3gpp. This is a DIFFERENT
+# mechanism from the file above: privapp-permissions allowlists
+# signature|privileged permissions and does nothing for a dangerous
+# runtime one, which is what ACCESS_FINE_LOCATION is.
+#
+# Best effort by design. If DefaultPermissionGrantPolicy does not apply
+# it to a package added after the device was provisioned, the header
+# falls back to the bare access type, the state row says
+# pani_cell=no-permission, and one adb command fixes it without root.
+# Nothing here is load-bearing for registration.
+if [ -f "$TMP/etc/default-permissions/org.joan.ims.xml" ]; then
+  mkdir -p "$SYS/etc/default-permissions"
+  chmod 755 "$SYS/etc/default-permissions" 2>/dev/null || true
+  chcon u:object_r:system_file:s0 "$SYS/etc/default-permissions" 2>/dev/null || true
+  copy_file "$TMP/etc/default-permissions/org.joan.ims.xml" \
+    "$SYS/etc/default-permissions/org.joan.ims.xml" 644 u:object_r:system_file:s0
+fi
+# The IMS feature declaration needs an ownership record, or uninstall
+# cannot put the device back as it found it. A ROM that already declares
+# android.hardware.telephony.ims must get ITS file back; a ROM that does
+# not must end up with no file at all. Decide once, before the first
+# overwrite, and leave a marker -- a re-flash must not re-decide, or it
+# would back up our own copy as if it were the ROM's.
+#
+#   absent, or already byte-identical to ours -> .joan-added (remove on uninstall)
+#   present and different                     -> .joan-orig  (restore on uninstall)
+#   neither marker at uninstall time          -> leave it alone
+#
+# The byte-identical case also migrates installs from before this marker
+# existed: their file is ours, so it is correctly claimed rather than
+# mistaken for the ROM's.
+IMSFEAT_SRC="$TMP/etc/permissions/android.hardware.telephony.ims.xml"
+if [ -f "$IMSFEAT_SRC" ]; then
+  IMSFEAT="$SYS/etc/permissions/android.hardware.telephony.ims.xml"
+  IMSFEAT_BAK="$IMSFEAT.joan-orig"
+  IMSFEAT_OWN="$IMSFEAT.joan-added"
+  # Path as it reads on a booted system; $SYS is the recovery mountpoint
+  # and would only confuse anyone trying to find the file later.
+  IMSFEAT_SHOWN="/system/etc/permissions/android.hardware.telephony.ims.xml"
+  if [ ! -f "$IMSFEAT_BAK" ] && [ ! -f "$IMSFEAT_OWN" ]; then
+    if [ ! -f "$IMSFEAT" ] || cmp -s "$IMSFEAT" "$IMSFEAT_SRC"; then
+      echo joan > "$IMSFEAT_OWN" || error "write $IMSFEAT_OWN"
+      chmod 644 "$IMSFEAT_OWN"
+      chcon u:object_r:system_file:s0 "$IMSFEAT_OWN" 2>/dev/null || true
+      ui_print "  IMS feature xml: not present in this ROM, so it is ours."
+      ui_print "    Marker: $IMSFEAT_SHOWN.joan-added"
+      ui_print "    Uninstall will delete the xml and the marker."
+    else
+      copy_file "$IMSFEAT" "$IMSFEAT_BAK" 644 u:object_r:system_file:s0
+      ui_print "  IMS feature xml: this ROM ships its own, kept a backup."
+      ui_print "    Backup: $IMSFEAT_SHOWN.joan-orig"
+      ui_print "    Uninstall restores it from there."
+    fi
+  fi
+  copy_file "$IMSFEAT_SRC" "$IMSFEAT" 644 u:object_r:system_file:s0
+fi
+
+# --- RRO: device-default ImsService in com.android.phone ----------------
+# Without this ImsResolver classifies JoanIms as a carrier-style service
+# with no features and never binds it.
+if [ -f "$TMP/app/joan-ims-rro.apk" ]; then
+  ui_print "Installing com.android.phone overlay (device-default IMS)"
+  mkdir -p "$PRODMNT/overlay"
+  copy_file "$TMP/app/joan-ims-rro.apk" \
+    "$PRODMNT/overlay/JoanImsPhoneDefault.apk" 644 u:object_r:system_file:s0
+fi
+
+# --- RRO: framework VoLTE admit (config_device_volte_available) ---------
+# ImsManager.isVolteEnabledByPlatform() ANDs this framework-res bool with
+# carrier_volte_available_bool and isGbaValid(). joan ships it false, so
+# without this the Settings VoLTE toggle never renders and every outbound
+# dial goes CS -- while REGISTER still succeeds and MT calls still arrive,
+# which makes it look like a SIP bug. A ROM build should set this in the
+# device tree instead; see upstream/VOLTE-PLATFORM-SETUP.md.
+if [ -f "$TMP/app/joan-fw-volte.apk" ]; then
+  ui_print "Installing framework overlay (VoLTE admit)"
+  mkdir -p "$PRODMNT/overlay"
+  copy_file "$TMP/app/joan-fw-volte.apk" \
+    "$PRODMNT/overlay/JoanFwVolte.apk" 644 u:object_r:system_file:s0
+fi
+
+# --- Viettel 45204 APN overlay (merge, never replace) -------------------
+# TelephonyProvider loads ONE conf file; product wins over system/oem.
+# Copying the 4-row overlay over product/etc/apns-conf.xml would wipe
+# every other carrier. Merge 45204 into the existing world list.
+if [ -f "$TMP/apn/viettel-45204.xml" ] && [ -f "$TMP/scripts/merge-viettel-apns.sh" ]; then
+  ui_print "Merging Viettel 45204 IMS/XCAP APNs into product apns-conf"
+  ORIG="$PRODMNT/etc/apns-conf.xml"
+  SYSORIG="$SYS/etc/apns-conf.xml"
+  BACKUP="$PRODMNT/etc/apns-conf.xml.joan-orig"
+  mkdir -p "$PRODMNT/etc"
+  if [ ! -f "$ORIG" ]; then
+    [ -f "$SYSORIG" ] || error "no apns-conf.xml on product or system; refusing overlay-only install"
+    copy_file "$SYSORIG" "$ORIG" 644 u:object_r:system_file:s0
+  fi
+  if [ ! -f "$BACKUP" ]; then
+    copy_file "$ORIG" "$BACKUP" 644 u:object_r:system_file:s0
+    ui_print "  APN list: saved the ROM copy before merging."
+    ui_print "    Backup: /product/etc/apns-conf.xml.joan-orig"
+    ui_print "    Uninstall restores it from there."
+  fi
+  need_file "$BACKUP" 200
+  MERGE_TMP="$TMP/viettel-apn-blocks"
+  export MERGE_TMP
+  sh "$TMP/scripts/merge-viettel-apns.sh" "$BACKUP" \
+    "$TMP/apn/viettel-45204.xml" > "$TMP/apns-merged.xml" \
+    || error "viettel APN merge failed"
+  need_file "$TMP/apns-merged.xml" 200
+  # Merged world list must be larger than the 4-row overlay.
+  osz=$(wc -c < "$TMP/apn/viettel-45204.xml" | tr -d ' ')
+  msz=$(wc -c < "$TMP/apns-merged.xml" | tr -d ' ')
+  [ "$msz" -gt "$osz" ] || error "merged apns-conf.xml not larger than overlay ($msz <= $osz)"
+  # These have to prove OUR rows landed, not that the file contains an
+  # ims row somewhere: every world list already ships ims and xcap rows
+  # for other carriers, so a bare grep for them passes even if the
+  # Viettel block were dropped entirely. Check the marker the merge
+  # writes, and that the block between the markers carries both rows.
+  grep -q 'joan-viettel-45204-begin' "$TMP/apns-merged.xml" \
+    || error "merged APN list has no joan Viettel block"
+  sed -n '/joan-viettel-45204-begin/,/joan-viettel-45204-end/p' \
+    "$TMP/apns-merged.xml" > "$TMP/apns-viettel-block.xml"
+  grep -q 'apn="ims"' "$TMP/apns-viettel-block.xml" \
+    || error "joan Viettel block missing ims"
+  grep -q 'apn="xcap"' "$TMP/apns-viettel-block.xml" \
+    || error "joan Viettel block missing xcap"
+  # And exactly one Viettel internet row survived, in either MNC spelling.
+  vnet=$(grep -c 'apn="v-internet"' "$TMP/apns-merged.xml" || true)
+  [ "$vnet" = "1" ] \
+    || error "merged APN list has $vnet Viettel internet rows, expected 1"
+  copy_file "$TMP/apns-merged.xml" "$ORIG" 644 u:object_r:system_file:s0
+fi
+
+# Everything the apk needs in order to boot is on disk; stop arming the
+# rollback before the unmounts, which have their own failure modes and
+# must not take the install with them.
+ROLLBACK_APK=""
+sync
+# Only unmount what we mounted. Tearing down recovery's own mount would
+# pull the ground out from under it mid-install.
+[ "$SYSEXTMNT_OWNED" = "1" ] && umount "$SYSEXTMNT" 2>/dev/null
+[ "$PRODMNT_OWNED" = "1" ] && umount "$PRODMNT" 2>/dev/null
+[ "$SYSMNT_OWNED" = "1" ] && umount "$SYSMNT" 2>/dev/null
+
+sync
+ui_print "Done. Reboot system."
+exit 0

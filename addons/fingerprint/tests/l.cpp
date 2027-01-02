@@ -1,0 +1,2 @@
+extern "C"{int printf(const char*,...);int vprintf(const char*,__builtin_va_list);
+int __android_log_print(int,const char*,const char*f,...){__builtin_va_list a;__builtin_va_start(a,f);vprintf(f,a);printf("\n");return 0;}int __android_log_write(int,const char*,const char*m){printf("%s\n",m);return 0;}}

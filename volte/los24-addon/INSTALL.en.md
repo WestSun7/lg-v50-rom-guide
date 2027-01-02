@@ -2,7 +2,7 @@
 
 [한국어](INSTALL.md) | **English**
 
-**The install steps are in [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte/blob/main/README.en.md#install).** This page lists what to try for each symptom and which files change.
+**The install steps are in [addons/volte/README.en.md](../../addons/volte/README.en.md#install).** This page lists what to try for each symptom and which files change.
 
 ## If it does not work
 

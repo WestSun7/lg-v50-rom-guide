@@ -1,0 +1,188 @@
+#!/sbin/sh
+# Modified 2026-12 for the LG V50 on LineageOS 24; see V50-CHANGES.md.
+# joan-volte uninstaller. Removes the ImsService priv-app, the
+# device-default IMS overlay, and any leftover joan-ims daemon files from
+# this device. Never fails on absent files. No /vendor work: the old
+# daemon only ever shipped to two dev handsets, and those were already
+# cleaned (kept out of the release zips since v0.2.1).
+OUTFD="/proc/self/fd/$2"
+# Same log as the installer; pull it with adb before rebooting.
+LOG=/tmp/joan-volte.log
+
+ui_print() {
+  echo "ui_print $1" > "$OUTFD"
+  echo "ui_print" > "$OUTFD"
+  echo "$1" >> "$LOG" 2>/dev/null
+}
+
+# Paths that were still there after rm: read-only mount, wrong device.
+LEFT=""
+gone() {
+  for g_f in "$@"; do
+    [ -e "$g_f" ] || continue
+    LEFT="$LEFT $g_f"
+    ui_print "  STILL PRESENT: $g_f"
+  done
+}
+
+# A removal only counts on the real partition, never in the ramdisk.
+TMPDM=$(stat -c %d /tmp 2>/dev/null)
+ROOTDM=$(stat -c %d / 2>/dev/null)
+real_part() {
+  rp_dm=$(stat -c %d "$1" 2>/dev/null)
+  ui_print "  $1 st_dev=$rp_dm /tmp=$TMPDM /=$ROOTDM"
+  [ -n "$rp_dm" ] && [ "$rp_dm" != "$TMPDM" ] && [ "$rp_dm" != "$ROOTDM" ]
+}
+
+echo "=== joan-volte uninstall $(date) ===" >> "$LOG" 2>/dev/null
+ui_print "joan-volte uninstall: removing ImsService"
+
+# Mount a partition for writing, reusing any mount recovery already
+# holds. Recovery mounts /system itself to read otacerts.zip during
+# signature verification, and ext4 refuses a second rw mount of a device
+# it already has read-only -- which made the installer fail with "cannot
+# mount system" on some runs and not others. The old code here hid that
+# case behind "|| true" and then happily removed nothing while reporting
+# success, which is worse: an uninstall that silently no-ops leaves the
+# user believing they rolled back.
+MP_RESULT=""
+MP_OWNED=0
+# The active A/B slot suffix; see scripts/update-binary for why.
+slot_suffix() {
+  ss=$(getprop ro.boot.slot_suffix 2>/dev/null)
+  if [ -z "$ss" ]; then
+    ss=$(tr ' ' '\n' < "${CMDLINE:-/proc/cmdline}" 2>/dev/null \
+      | sed -n 's/^androidboot\.slot_suffix=//p' | head -1)
+  fi
+  if [ -z "$ss" ]; then
+    ss=$(tr ' ' '\n' < "${CMDLINE:-/proc/cmdline}" 2>/dev/null \
+      | sed -n 's/^androidboot\.slot=//p' | head -1)
+    [ -n "$ss" ] && ss="_$ss"
+  fi
+  case "$ss" in
+    _a|_b) echo "$ss" ;;
+  esac
+}
+SLOT=$(slot_suffix)
+mount_rw() {
+  name="$1"
+  mp="$2"
+  MP_RESULT="$mp"
+  MP_OWNED=0
+  mkdir -p "$mp"
+  if mount | grep -q " $mp "; then
+    MP_OWNED=1
+    return 0
+  fi
+  for dev in /dev/block/mapper/$name /dev/block/by-name/$name \
+               ${SLOT:+/dev/block/by-name/$name$SLOT}; do
+    [ -b "$dev" ] || continue
+    real=$(readlink -f "$dev" 2>/dev/null)
+    [ -n "$real" ] || real="$dev"
+    cur=$(mount | grep "^$real " | head -1 | sed "s/^[^ ]* on \\(.*\\) type .*/\\1/")
+    if [ -n "$cur" ] && [ "$cur" != "/" ]; then
+      mount -o rw,remount "$cur" 2>/dev/null || true
+      MP_RESULT="$cur"
+      return 0
+    fi
+    if mount -o rw "$dev" "$mp" 2>/dev/null; then
+      MP_OWNED=1
+      return 0
+    fi
+  done
+  return 1
+}
+
+SYSMNT=/mnt/joan_system
+if ! mount_rw system "$SYSMNT"; then
+  ui_print "ERROR: cannot mount system; nothing was removed."
+  ui_print "  Reboot to recovery and run the uninstaller again."
+  exit 1
+fi
+SYSMNT="$MP_RESULT"; SYSMNT_OWNED="$MP_OWNED"
+mount -o rw,remount "$SYSMNT" 2>/dev/null || true
+SYS="$SYSMNT/system"
+if ! real_part "$SYSMNT" || [ ! -d "$SYS/priv-app" ]; then
+  ui_print "ERROR: $SYSMNT is not the system partition; nothing was removed."
+  exit 1
+fi
+rm -rf "$SYS/priv-app/JoanIms"
+rm -f "$SYS/etc/permissions/org.joan.ims.xml"
+# The runtime-permission pre-grant. The directory is left alone: it is a
+# platform directory on most ROMs and ours only when we had to create it,
+# and rmdir on a non-empty one fails harmlessly anyway.
+rm -f "$SYS/etc/init/joan-grant.rc" "$SYS/bin/joan-grant.sh"
+rm -f "$SYS/etc/default-permissions/org.joan.ims.xml"
+rmdir "$SYS/etc/default-permissions" 2>/dev/null || true
+# The IMS feature declaration is only ours to touch if the installer said
+# so. Without a marker we cannot tell our file from a ROM that ships its
+# own, so leave it -- a stale feature declaration is a far smaller harm
+# than deleting one the ROM needs.
+IMSFEAT="$SYS/etc/permissions/android.hardware.telephony.ims.xml"
+if [ -f "$IMSFEAT.joan-orig" ]; then
+  # The backup goes only once its content is proven back in place.
+  if cat "$IMSFEAT.joan-orig" > "$IMSFEAT" \
+      && cmp -s "$IMSFEAT.joan-orig" "$IMSFEAT"; then
+    rm -f "$IMSFEAT.joan-orig" "$IMSFEAT.joan-added"
+    ui_print "  IMS feature xml: restored the ROM copy from"
+    ui_print "    /system/etc/permissions/android.hardware.telephony.ims.xml.joan-orig"
+  else
+    ui_print "  /system: IMS feature restore FAILED; backup kept"
+  fi
+  gone "$IMSFEAT.joan-orig" "$IMSFEAT.joan-added"
+elif [ -f "$IMSFEAT.joan-added" ]; then
+  rm -f "$IMSFEAT" "$IMSFEAT.joan-added"
+  gone "$IMSFEAT" "$IMSFEAT.joan-added"
+  ui_print "  IMS feature xml: removed (it was ours, per the install marker)"
+else
+  ui_print "  IMS feature xml: LEFT IN PLACE - no install marker, so it"
+  ui_print "    cannot be told apart from a ROM copy. Delete by hand if"
+  ui_print "    you know it was ours: /system/etc/permissions/"
+  ui_print "    android.hardware.telephony.ims.xml"
+fi
+rm -f "$SYS/bin/joan-ims" "$SYS/bin/joan-ims-ua" \
+      "$SYS/etc/init/joan-ims.rc" "$SYS/etc/init/joan-imsd.rc"
+rm -f "$SYSMNT/system_ext/bin/joan-ims-ua" "$SYSMNT/system_ext/etc/init/joan-ims.rc"
+gone "$SYS/priv-app/JoanIms" "$SYS/etc/permissions/org.joan.ims.xml" \
+     "$SYS/etc/default-permissions/org.joan.ims.xml"
+[ -n "$LEFT" ] || ui_print "  /system: JoanIms + leftovers removed (or absent)"
+
+PRODMNT=/mnt/joan_product
+if ! mount_rw product "$PRODMNT"; then
+  ui_print "ERROR: cannot mount product; overlays and the APN list were"
+  ui_print "  left as they are. Reboot to recovery and run this again."
+  exit 1
+fi
+PRODMNT="$MP_RESULT"; PRODMNT_OWNED="$MP_OWNED"
+mount -o rw,remount "$PRODMNT" 2>/dev/null || true
+if ! real_part "$PRODMNT"; then
+  ui_print "ERROR: $PRODMNT is not the product partition; overlays were left."
+  exit 1
+fi
+rm -f "$PRODMNT/overlay/JoanImsPhoneDefault.apk"
+rm -f "$PRODMNT/overlay/JoanFwVolte.apk"
+gone "$PRODMNT/overlay/JoanImsPhoneDefault.apk" \
+     "$PRODMNT/overlay/JoanFwVolte.apk"
+if [ -f "$PRODMNT/etc/apns-conf.xml.joan-orig" ]; then
+  cat "$PRODMNT/etc/apns-conf.xml.joan-orig" > "$PRODMNT/etc/apns-conf.xml" \
+    || ui_print "  /product: APN backup restore failed"
+  rm -f "$PRODMNT/etc/apns-conf.xml.joan-orig"
+  ui_print "  APN list: restored the ROM copy from"
+  ui_print "    /product/etc/apns-conf.xml.joan-orig"
+else
+  ui_print "  APN list: no backup at /product/etc/apns-conf.xml.joan-orig,"
+  ui_print "    so apns-conf.xml was left as it is."
+fi
+[ -n "$LEFT" ] || ui_print "  /product: overlays removed (or absent)"
+
+sync
+# Only unmount what we mounted ourselves.
+[ "$PRODMNT_OWNED" = "1" ] && umount "$PRODMNT" 2>/dev/null
+[ "$SYSMNT_OWNED" = "1" ] && umount "$SYSMNT" 2>/dev/null
+
+if [ -n "$LEFT" ]; then
+  ui_print "ERROR: some files could not be removed; see the list above."
+  exit 1
+fi
+ui_print "Uninstall done. Reboot system."
+exit 0

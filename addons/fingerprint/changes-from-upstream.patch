@@ -1,0 +1,167 @@
+diff -ru a/Fingerprint.cpp b/Fingerprint.cpp
+--- a/Fingerprint.cpp
++++ b/Fingerprint.cpp
+@@ -30,7 +30,8 @@
+ static Fingerprint* sInstance;
+ 
+ Fingerprint::Fingerprint(std::shared_ptr<FingerprintConfig> config)
+-    : mConfig(std::move(config)), mDevice(openHal()) {
++    : mConfig(std::move(config)), mDevice(nullptr) {
++    mDevice = openHalWithRetry();
+     sInstance = this;  // keep track of the most recent instance
+ 
+     std::string sensorTypeProp = mConfig->get<std::string>("type");
+@@ -62,6 +63,23 @@
+     mDevice = nullptr;
+ }
+ 
++fingerprint_device_t* Fingerprint::openHalWithRetry() {
++    // LG's module itself waits up to 50 s for the sensor. Only retry failures that came back
++    // quickly, such as something not being mounted yet.
++    for (int i = 1; i <= 3; i++) {
++        int64_t start = Util::getSystemNanoTime();
++        fingerprint_device_t* dev = openHal();
++        if (dev != nullptr) {
++            ALOGI("fingerprint module opened (attempt %d)", i);
++            return dev;
++        }
++        if (Util::hasElapsed(start, 10000)) break;
++        std::this_thread::sleep_for(std::chrono::seconds(2));
++    }
++    ALOGE("fingerprint module did not open; reporting no sensor");
++    return nullptr;
++}
++
+ fingerprint_device_t* Fingerprint::openHal() {
+     int err;
+     const hw_module_t* hw_mdl = nullptr;
+@@ -149,6 +167,11 @@
+ }
+ 
+ ndk::ScopedAStatus Fingerprint::getSensorProps(std::vector<SensorProps>* out) {
++    if (mDevice == nullptr) {
++        // Upstream still announces the sensor here and then crashes in Session::Session.
++        out->clear();
++        return ndk::ScopedAStatus::ok();
++    }
+     std::vector<common::ComponentInfo> componentInfo = {
+             {HW_COMPONENT_ID, HW_VERSION, FW_VERSION, SERIAL_NUMBER, "" /* softwareVersion */},
+             {SW_COMPONENT_ID, "" /* hardwareVersion */, "" /* firmwareVersion */,
+@@ -180,6 +203,9 @@
+ ndk::ScopedAStatus Fingerprint::createSession(int32_t /*sensorId*/, int32_t userId,
+                                               const std::shared_ptr<ISessionCallback>& cb,
+                                               std::shared_ptr<ISession>* out) {
++    if (mDevice == nullptr) {
++        return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
++    }
+     CHECK(mSession == nullptr || mSession->isClosed()) << "Open session already exists!";
+ 
+     mSession = SharedRefBase::make<Session>(mDevice, userId, cb, mLockoutTracker);
+diff -ru a/Fingerprint.h b/Fingerprint.h
+--- a/Fingerprint.h
++++ b/Fingerprint.h
+@@ -31,6 +31,7 @@
+                                      std::shared_ptr<ISession>* out) override;
+ 
+   private:
++    fingerprint_device_t* openHalWithRetry(void);
+     fingerprint_device_t* openHal(void);
+     std::vector<SensorLocation> getSensorLocations();
+     static void notify(const fingerprint_msg_t* msg);
+diff -ru a/FingerprintConfig.cpp b/FingerprintConfig.cpp
+--- a/FingerprintConfig.cpp
++++ b/FingerprintConfig.cpp
+@@ -36,7 +36,7 @@
+ // Name, Getter, Setter, Parser and default value
+ #define NGS(_NAME_) #_NAME_, _NAME_##Getter, _NAME_##Setter
+ static Config::Data configData[] = {
+-        {NGS(type), &Config::parseString, ""},
++        {NGS(type), &Config::parseString, "rear"},  // V50
+         {NGS(sensor_id), &Config::parseInt32, "0"},
+         {NGS(sensor_location), &Config::parseString, ""},
+         {NGS(sensor_strength), &Config::parseInt32, "2"},  // STRONG
+diff -ru a/LockoutTracker.h b/LockoutTracker.h
+--- a/LockoutTracker.h
++++ b/LockoutTracker.h
+@@ -39,8 +39,8 @@
+ 
+   private:
+     int32_t mFailedCount;
+-    int64_t mLockoutTimedStart;
+-    LockoutMode mCurrentMode;
++    int64_t mLockoutTimedStart = 0;
++    LockoutMode mCurrentMode = LockoutMode::kNone;
+ };
+ 
+ }  // namespace aidl::android::hardware::biometrics::fingerprint
+diff -ru a/Session.cpp b/Session.cpp
+--- a/Session.cpp
++++ b/Session.cpp
+@@ -33,6 +33,7 @@
+ 
+ ndk::ScopedAStatus Session::generateChallenge() {
+     uint64_t challenge = mDevice->pre_enroll(mDevice);
++    mChallenge = challenge;
+     ALOGI("generateChallenge: %ld", challenge);
+     mCb->onChallengeGenerated(challenge);
+ 
+@@ -49,8 +50,19 @@
+ 
+ ndk::ScopedAStatus Session::enroll(const HardwareAuthToken& hat,
+                                    std::shared_ptr<ICancellationSignal>* out) {
+-    hw_auth_token_t authToken;
++    hw_auth_token_t authToken{};
++    if (hat.mac.size() != sizeof(authToken.hmac)) {
++        ALOGE("enroll: bad auth token, mac length %zu", hat.mac.size());
++        *out = SharedRefBase::make<CancellationSignal>(this);
++        mCb->onError(Error::UNABLE_TO_PROCESS, 0 /* vendorCode */);
++        return ndk::ScopedAStatus::ok();
++    }
+     translate(hat, authToken);
++    // Never log the mac or the challenge itself.
++    ALOGI("enroll: token version=%d type=0x%x timestamp=%lld mac length=%zu challenge %s",
++          authToken.version, static_cast<uint32_t>(hat.authenticatorType),
++          static_cast<long long>(hat.timestamp.milliSeconds), hat.mac.size(),
++          static_cast<uint64_t>(hat.challenge) == mChallenge ? "matches" : "DIFFERS");
+     int error = mDevice->enroll(mDevice, &authToken, mUserId, 60);
+     if (error) {
+         ALOGE("enroll failed: %d", error);
+@@ -63,7 +75,12 @@
+ 
+ ndk::ScopedAStatus Session::authenticate(int64_t operationId,
+                                          std::shared_ptr<ICancellationSignal>* out) {
+-    checkSensorLockout();
++    // onLockoutTimed/onLockoutPermanent ends the request for the framework, so the sensor
++    // must not be armed behind its back.
++    if (checkSensorLockout()) {
++        *out = SharedRefBase::make<CancellationSignal>(this);
++        return ndk::ScopedAStatus::ok();
++    }
+     int error = mDevice->authenticate(mDevice, operationId, mUserId);
+     if (error) {
+         ALOGE("authenticate failed: %d", error);
+diff -ru a/Session.h b/Session.h
+--- a/Session.h
++++ b/Session.h
+@@ -82,6 +82,9 @@
+     bool mIsLockoutTimerStarted = false;
+     bool mIsLockoutTimerAborted = false;
+ 
++    // Last challenge from the TA, only to report in the log whether a token matches it.
++    uint64_t mChallenge = 0;
++
+     // The user ID for which this session was created.
+     int32_t mUserId;
+ 
+diff -ru a/include/Legacy2Aidl.h b/include/Legacy2Aidl.h
+--- a/include/Legacy2Aidl.h
++++ b/include/Legacy2Aidl.h
+@@ -16,6 +16,8 @@
+ 
+ inline void translate(const ::aidl::android::hardware::keymaster::HardwareAuthToken& authToken,
+                       hw_auth_token_t& hat) {
++    // The version byte is covered by the HMAC, so the TA rejects the token if it is not set.
++    hat.version = HW_AUTH_TOKEN_VERSION;
+     hat.challenge = authToken.challenge;
+     hat.user_id = authToken.userId;
+     hat.authenticator_id = authToken.authenticatorId;

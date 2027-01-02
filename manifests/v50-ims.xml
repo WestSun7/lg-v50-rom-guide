@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- .repo/local_manifests/ 에 복사하세요. VoLTE 앱 소스이며, 태그 a17.4가 폰에서 시험한 버전입니다. -->
+<!-- VoLTE 앱 소스(a17.4)는 이 저장소의 addons/volte/ 에 통합되어 있습니다.
+     ROM 소스 빌드 시 addons/volte/ 를 vendor/lge/joan-ims/ 로 복사해서 사용하세요. -->
 <manifest>
-  <project path="vendor/lge/joan-ims" name="WestSun7/lg-v50-volte" remote="github" revision="refs/tags/a17.4" />
 </manifest>

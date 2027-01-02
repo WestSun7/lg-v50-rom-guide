@@ -1,0 +1,1 @@
+struct AStatus{int c;};extern "C" AStatus* AStatus_fromStatus(int c){return new AStatus{c};}

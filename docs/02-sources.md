@@ -44,7 +44,7 @@ rainbowdashh의 `android_device_lge_flashlmdd`는 공개돼 있지 않은 것으
 
 | 저장소 | 브랜치 | 커밋 | 용도 |
 |---|---|---|---|
-| [WestSun7/lg-v50-volte](https://github.com/WestSun7/lg-v50-volte) | 태그 `a17.4` | `2051b8e6fb50` | **지금 쓰는 소스.** 아래를 V50과 Android 17에 맞게 고침 |
+| [addons/volte/](../addons/volte) (이 저장소 내 통합) | `a17.4` | `2051b8e6fb50` | **지금 쓰는 소스.** 아래를 V50과 Android 17에 맞게 고침 |
 | [b1ink301/joan-volte-lineage](https://github.com/b1ink301/joan-volte-lineage) | `v50-korea` | `d2802993e668` | 원본. Apache-2.0 |
 | [LineageOS generic-ims](https://github.com/LineageOS/android_hardware_lineage_generic-ims) | `lineage-24.0` | `12db0c061efb` | 예비안 |
 | [Korean-LG-Universal-IMS](https://github.com/leodroid99/Korean-LG-Universal-IMS) | `main` | `49fb49a` | 참고. Android 11~16용, 라이선스 불명확 |

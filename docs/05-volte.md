@@ -2,7 +2,7 @@
 
 목표는 SKT, KT, LG U+에서 모두 통화가 되는 것입니다. 2026-12-31 현재 KT 알뜰폰은 LineageOS 24.0에서 통화, 문자, MMS가 확인됐고, 나머지는 24.0에서 시험하지 않았습니다.
 
-바로 설치하려면 [설치 방법](https://github.com/WestSun7/lg-v50-volte#설치)을 보세요. 소스, 시험 결과, 바뀐 파일은 [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte)가 기준입니다. 여기에는 원리, KT에서 알아낸 것, 통신사별 차이를 적습니다.
+바로 설치하려면 [설치 방법](../addons/volte/README.md#설치)을 보세요. 소스, 시험 결과, 바뀐 파일은 [addons/volte/](../addons/volte/README.md)가 기준입니다. 여기에는 원리, KT에서 알아낸 것, 통신사별 차이를 적습니다.
 
 ## 왜 LineageOS에서 안 되나
 
@@ -10,7 +10,7 @@ LG 기기는 IMS(VoLTE 등록과 통화)를 LG 전용 앱 `com.lge.ims`가 처�
 
 ## 고른 방법
 
-오픈소스 IMS 앱 [b1ink301/joan-volte-lineage](https://github.com/b1ink301/joan-volte-lineage) `v50-korea` `d2802993e668`을 바탕으로 고쳤습니다. 고친 소스는 [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte)입니다. V50 실기 기록이 있고 LG 순정 파일이나 루트가 필요 없습니다.
+오픈소스 IMS 앱 [b1ink301/joan-volte-lineage](https://github.com/b1ink301/joan-volte-lineage) `v50-korea` `d2802993e668`을 바탕으로 고쳤습니다. 고친 소스는 [addons/volte/](../addons/volte)입니다. V50 실기 기록이 있고 LG 순정 파일이나 루트가 필요 없습니다.
 
 | 통신사 | V50 + LineageOS 22.2 기록 **[실기기-타인]** |
 |---|---|
@@ -20,7 +20,7 @@ LG 기기는 IMS(VoLTE 등록과 통화)를 LG 전용 앱 `com.lge.ims`가 처�
 
 ### KT 알뜰폰 기록 [실기기, 2026-12-31]
 
-- LM-V500N, LineageOS 24.0(2026-12-30), PityKernel v1.4, 450-08 한 회선. 앱은 `0.4.0-alpha75-kr14-a17.1`부터 `a17.4`까지. 항목별 결과는 [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte#결과)
+- LM-V500N, LineageOS 24.0(2026-12-30), PityKernel v1.4, 450-08 한 회선. 앱은 `0.4.0-alpha75-kr14-a17.1`부터 `a17.4`까지. 항목별 결과는 [addons/volte/README.md](../addons/volte/README.md#되는-기능과-시험-결과)
 - LTE에서 등록 성공. IPv4 UDP, 401 뒤 AKAv1-MD5, IPsec `aes-cbc` / `hmac-sha-1-96`. 등록에는 `joan_*` 설정이 필요 없었음
 - 앱을 넣기 전에는 LTE에서 통화가 안 됐고 3G로 스스로 넘어가지도 않았음. 3G 전용으로 두면 통화가 됐음
 - 재등록 간격은 479초. 대기 중과 통화 중 모두 확인
@@ -45,7 +45,7 @@ trace(`content://org.joan.ims.state/trace`)에서 볼 것: `app PRACK reply=200`
 
 ### 고친 내용
 
-`lg-v50-volte`의 커밋 하나가 아래 한 줄입니다. 표의 번호는 이 문서에서 부르는 이름입니다.
+`addons/volte/`(이전 `lg-v50-volte`)의 커밋 하나가 아래 한 줄입니다. 표의 번호는 이 문서에서 부르는 이름입니다.
 
 | 번호 | 내용 |
 |---|---|
@@ -59,7 +59,7 @@ trace(`content://org.joan.ims.state/trace`)에서 볼 것: `app PRACK reply=200`
 
 ### 설치 zip 만들기
 
-`lg-v50-volte`의 [빌드 안내](https://github.com/WestSun7/lg-v50-volte#빌드)를 따릅니다.
+[addons/volte/README.md의 빌드 안내](../addons/volte/README.md#빌드)를 따릅니다.
 
 ### ROM에 넣기
 

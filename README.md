@@ -24,7 +24,7 @@ LG V50 ThinQ(`flashlmdd`)에서 LineageOS 24.0을 쓰는 데 필요한 추가 �
 
 LineageOS 24.0을 쓰는 LM-V500N에서 LTE 통화, 문자, 사진 문자(MMS)가 되게 하는 리커버리용 zip입니다. AOSP 공개 테스트 키로 서명된 Android 17 ROM 전용이며 공식 LineageOS에는 맞지 않습니다.
 
-- **파일:** [최신 통합 릴리스](https://github.com/WestSun7/lg-v50-rom-guide/releases/latest) 또는 [lg-v50-volte a17.4](https://github.com/WestSun7/lg-v50-volte/releases/tag/a17.4)에서 `v50-volte-los24-a17.4-install.zip` 내려받기
+- **파일:** [최신 통합 릴리스](https://github.com/WestSun7/lg-v50-rom-guide/releases/latest)에서 `v50-volte-los24-a17.4-install.zip` 내려받기
 - **주의:** **긴급전화(112·119)가 안 될 수 있습니다.** 이 앱은 긴급전화를 처리하지 않고 3G에 맡깁니다. 긴급번호로 시험하지 마세요.
 
 ### 설치 순서
@@ -39,7 +39,7 @@ LineageOS 24.0을 쓰는 LM-V500N에서 LTE 통화, 문자, 사진 문자(MMS)�
 4. 부팅 후 **joan IMS** 앱을 열어 권한 허용(특히 마이크), 비행기 모드를 켰다 끄기
 5. 상태바에 LTE가 안 보이면 비행기 모드를 한 번 더 켰다 끄기
 
-- 자세한 안내: [lg-v50-volte 설치 방법](https://github.com/WestSun7/lg-v50-volte#설치) · [증상별 대처](volte/los24-addon/INSTALL.md) · [해결 과정](volte/los24-addon/README.md#어떻게-해결했나)
+- 자세한 안내: [VoLTE 상세 설치·시험 결과](addons/volte/README.md#설치) · [증상별 대처](volte/los24-addon/INSTALL.md) · [해결 과정](volte/los24-addon/README.md#어떻게-해결했나)
 
 ---
 
@@ -47,7 +47,7 @@ LineageOS 24.0을 쓰는 LM-V500N에서 LTE 통화, 문자, 사진 문자(MMS)�
 
 ROM에 빠져 있는 지문 인식을 추가하는 리커버리용 zip입니다. 데이터는 지워지지 않습니다.
 
-- **파일:** [최신 통합 릴리스](https://github.com/WestSun7/lg-v50-rom-guide/releases/latest) 또는 [lg-v50-fingerprint fp2](https://github.com/WestSun7/lg-v50-fingerprint/releases/tag/fp2)에서 `v50-fingerprint-fp2-install.zip` 내려받기
+- **파일:** [최신 통합 릴리스](https://github.com/WestSun7/lg-v50-rom-guide/releases/latest)에서 `v50-fingerprint-fp2-install.zip` 내려받기
 
 ### 설치 순서
 
@@ -60,7 +60,7 @@ ROM에 빠져 있는 지문 인식을 추가하는 리커버리용 zip입니다.
 3. `Done. Reboot system.`이 나오면 **Reboot system now**
 4. 설정 → 보안 메뉴에서 PIN을 만들고 지문 등록
 
-- 자세한 안내: [lg-v50-fingerprint 설치 방법](https://github.com/WestSun7/lg-v50-fingerprint#설치) · [안 될 때](https://github.com/WestSun7/lg-v50-fingerprint#안-될-때)
+- 자세한 안내: [지문 상세 설치·시험 결과](addons/fingerprint/README.md#설치) · [안 될 때](addons/fingerprint/README.md#안-될-때)
 
 ---
 
@@ -131,8 +131,8 @@ ROM에 빠져 있는 지문 인식을 추가하는 리커버리용 zip입니다.
 | 하려는 일 | 볼 곳 |
 |---|---|
 | 폰에 ROM 설치 | [ROM 개발자의 XDA 글](https://xdaforums.com/t/rom-unofficial-17-flashlmdd-lineageos-24-0-hotfix-2026-12-30-lg-v50-thinq-5g.4815583/)의 순서를 따르고, 먼저 [알려진 문제](#알려진-문제)를 읽으세요 |
-| VoLTE 소스와 시험 결과 보기 | [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte) |
-| 지문 소스와 시험 결과 보기 | [lg-v50-fingerprint](https://github.com/WestSun7/lg-v50-fingerprint) |
+| VoLTE 소스와 시험 결과 보기 | [addons/volte/](addons/volte/README.md) |
+| 지문 소스와 시험 결과 보기 | [addons/fingerprint/](addons/fingerprint/README.md) |
 | KernelSU 추가 모듈 소스 보기 | [addons/](addons) (`camera-mute`, `logo-light-off`, `bootwarn-off`) |
 | VoLTE를 어떻게 해결했는지 보기 | [해결 과정](volte/los24-addon/README.md#어떻게-해결했나) |
 | AI에게 ROM이나 커널 작업 맡기기 | [아래 문장](#ai에게-맡길-때)을 붙여 넣으세요 |
@@ -153,7 +153,7 @@ ROM에 빠져 있는 지문 인식을 추가하는 리커버리용 zip입니다.
 | 은행 앱 | 안 됨. 시험한 4개가 모두 루팅 안내를 띄우고 꺼짐. 아직 해결하지 못함 |
 | 블루투스 통화 | 확인한 기록 없음 |
 
-시험 환경: LM-V500N, [LineageOS 24.0 비공식 2026-12-30 핫픽스](https://xdaforums.com/t/rom-unofficial-17-flashlmdd-lineageos-24-0-hotfix-2026-12-30-lg-v50-thinq-5g.4815583/)(pipecitooficial, Android 17), [PityKernel v1.5-fork.1](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.1)(`4.14.357-openela-PityKernel+`, NikGapps core와 함께), KernelSU-Next, VoLTE 앱 a17.4, 지문 fp2, 카메라 무음 v1.0, 5G 로고 불 끄기 v1.0, 부트로더 경고 제거 v1.0. 자세한 값은 [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte#시험-환경)에 있습니다.
+시험 환경: LM-V500N, [LineageOS 24.0 비공식 2026-12-30 핫픽스](https://xdaforums.com/t/rom-unofficial-17-flashlmdd-lineageos-24-0-hotfix-2026-12-30-lg-v50-thinq-5g.4815583/)(pipecitooficial, Android 17), [PityKernel v1.5-fork.1](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.1)(`4.14.357-openela-PityKernel+`, NikGapps core와 함께), KernelSU-Next, VoLTE 앱 a17.4, 지문 fp2, 카메라 무음 v1.0, 5G 로고 불 끄기 v1.0, 부트로더 경고 제거 v1.0. 자세한 값은 [addons/volte/README.md](addons/volte/README.md#시험-환경)에 있습니다.
 
 ## 알려진 문제
 
@@ -181,7 +181,7 @@ ROM과 커널을 만들고 고쳐 온 개발자들 덕분에 V50에서 Android 1
 | ROM | LineageOS `lineage-24.0` | V50 기기 트리 22.2를 24.0에 맞게 수정, TheMuppets 블롭 | [04](docs/04-rom-port.md) |
 | 커널 | V50용 Linux 4.14.357 OpenELA (`rainbowdashh`의 `lineage-23.2`) | LineageOS SM8150 24.0 커널의 백포트, KernelSU-Next `legacy`, SUSFS | [03](docs/03-kernel.md) |
 | 매니저 앱 | 직접 제작 | 루트 권한 관리, SUSFS 설정 | [07](docs/07-root-banking.md) |
-| VoLTE | [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte) (완성, 사용 중) | | [05](docs/05-volte.md) |
+| VoLTE | [addons/volte/](addons/volte/README.md) (완성, 사용 중) | | [05](docs/05-volte.md) |
 
 ### 문서
 

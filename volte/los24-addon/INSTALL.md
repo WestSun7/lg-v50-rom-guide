@@ -2,7 +2,7 @@
 
 **한국어** | [English](INSTALL.en.md)
 
-**설치 방법은 [lg-v50-volte의 설치](https://github.com/WestSun7/lg-v50-volte#설치)에 있습니다.** 여기에는 증상별로 해 볼 것과 바뀌는 파일을 적습니다.
+**설치 방법은 [addons/volte/README.md의 설치](../../addons/volte/README.md#설치)에 있습니다.** 여기에는 증상별로 해 볼 것과 바뀌는 파일을 적습니다.
 
 ## 안 될 때
 

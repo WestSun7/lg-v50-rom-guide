@@ -24,7 +24,7 @@ All add-on zips and helper tools are bundled in the **[Latest all-in-one Release
 
 Recovery zip that makes LTE calls, SMS and MMS work on an LM-V500N running LineageOS 24.0. Only for Android 17 ROMs signed with AOSP's public test keys (not official LineageOS).
 
-- **Download:** `v50-volte-los24-a17.4-install.zip` from [Latest Release](https://github.com/WestSun7/lg-v50-rom-guide/releases/latest) or [lg-v50-volte a17.4](https://github.com/WestSun7/lg-v50-volte/releases/tag/a17.4)
+- **Download:** `v50-volte-los24-a17.4-install.zip` from [Latest Release](https://github.com/WestSun7/lg-v50-rom-guide/releases/latest)
 - **Warning:** **Emergency calls may not connect.** The app does not handle them and leaves them to 3G. Never test with an emergency number.
 
 ### Install steps
@@ -39,7 +39,7 @@ Recovery zip that makes LTE calls, SMS and MMS work on an LM-V500N running Linea
 4. Open **joan IMS**, allow its permissions (microphone above all), then toggle airplane mode on and off.
 5. If LTE does not appear in the status bar, toggle airplane mode once more.
 
-- More details: [Full install steps](https://github.com/WestSun7/lg-v50-volte/blob/main/README.en.md#install) · [Symptom troubleshooting](volte/los24-addon/INSTALL.en.md) · [How it was solved](volte/los24-addon/README.en.md#how-it-was-solved)
+- More details: [Full install steps](addons/volte/README.en.md#install) · [Symptom troubleshooting](volte/los24-addon/INSTALL.en.md) · [How it was solved](volte/los24-addon/README.en.md#how-it-was-solved)
 
 ---
 
@@ -47,7 +47,7 @@ Recovery zip that makes LTE calls, SMS and MMS work on an LM-V500N running Linea
 
 Recovery zip that adds the fingerprint support missing from the ROM. No data is erased.
 
-- **Download:** `v50-fingerprint-fp2-install.zip` from [Latest Release](https://github.com/WestSun7/lg-v50-rom-guide/releases/latest) or [lg-v50-fingerprint fp2](https://github.com/WestSun7/lg-v50-fingerprint/releases/tag/fp2)
+- **Download:** `v50-fingerprint-fp2-install.zip` from [Latest Release](https://github.com/WestSun7/lg-v50-rom-guide/releases/latest)
 
 ### Install steps
 
@@ -60,7 +60,7 @@ Recovery zip that adds the fingerprint support missing from the ROM. No data is 
 3. When you see `Done. Reboot system.`, choose **Reboot system now**.
 4. In Settings → Security, set a PIN and enrol a fingerprint.
 
-- More details: [Full install steps](https://github.com/WestSun7/lg-v50-fingerprint/blob/main/README.en.md#install) · [If it does not work](https://github.com/WestSun7/lg-v50-fingerprint/blob/main/README.en.md#if-it-does-not-work)
+- More details: [Full install steps](addons/fingerprint/README.en.md#install) · [If it does not work](addons/fingerprint/README.en.md#if-it-does-not-work)
 
 ---
 
@@ -131,8 +131,8 @@ Skips the **"Your device software cannot be checked for corruption. Lock the boo
 | You want to | Go to |
 |---|---|
 | Install the ROM | Follow the steps in the [ROM developer's XDA thread](https://xdaforums.com/t/rom-unofficial-17-flashlmdd-lineageos-24-0-hotfix-2026-12-30-lg-v50-thinq-5g.4815583/), after reading the [known issues](#known-issues) |
-| See the VoLTE source and test results | [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte/blob/main/README.en.md) |
-| See the fingerprint source and test results | [lg-v50-fingerprint](https://github.com/WestSun7/lg-v50-fingerprint/blob/main/README.en.md) |
+| See the VoLTE source and test results | [addons/volte/](addons/volte/README.en.md) |
+| See the fingerprint source and test results | [addons/fingerprint/](addons/fingerprint/README.en.md) |
 | See KernelSU add-on sources | [addons/](addons) (`camera-mute`, `logo-light-off`, `bootwarn-off`) |
 | See how VoLTE was solved | [How it was solved](volte/los24-addon/README.en.md#how-it-was-solved) |
 | Hand ROM or kernel work to an AI | Paste [the prompt below](#handing-work-to-an-ai) |
@@ -153,7 +153,7 @@ Checked on one phone (LM-V500N) with one KT MVNO line. The add-on results are wi
 | Banking apps | Do not work. All four we tried showed a rooting message and closed. Not solved yet |
 | Bluetooth calls | No record |
 
-Test setup: LM-V500N, [unofficial LineageOS 24.0, 2026-12-30 hotfix](https://xdaforums.com/t/rom-unofficial-17-flashlmdd-lineageos-24-0-hotfix-2026-12-30-lg-v50-thinq-5g.4815583/) by pipecitooficial (Android 17), [PityKernel v1.5-fork.1](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.1) (`4.14.357-openela-PityKernel+`, with NikGapps core), KernelSU-Next, VoLTE app a17.4, fingerprint fp2, camera mute v1.0, 5G logo LED off v1.0, bootloader warning off v1.0. The full list is in [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte/blob/main/README.en.md).
+Test setup: LM-V500N, [unofficial LineageOS 24.0, 2026-12-30 hotfix](https://xdaforums.com/t/rom-unofficial-17-flashlmdd-lineageos-24-0-hotfix-2026-12-30-lg-v50-thinq-5g.4815583/) by pipecitooficial (Android 17), [PityKernel v1.5-fork.1](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.1) (`4.14.357-openela-PityKernel+`, with NikGapps core), KernelSU-Next, VoLTE app a17.4, fingerprint fp2, camera mute v1.0, 5G logo LED off v1.0, bootloader warning off v1.0. The full list is in [addons/volte/README.en.md](addons/volte/README.en.md).
 
 ## Known issues
 
@@ -181,7 +181,7 @@ Our own ROM and kernel builds are **paused** and have never been booted. The pla
 | ROM | LineageOS `lineage-24.0` | V50 device trees ported from 22.2, TheMuppets blobs | [04](docs/04-rom-port.md) |
 | Kernel | Linux 4.14.357 OpenELA for the V50 (`rainbowdashh`, `lineage-23.2`) | Backports from LineageOS SM8150 24.0 kernels, KernelSU-Next `legacy`, SUSFS | [03](docs/03-kernel.md) |
 | Manager app | Our own | Root permission control, SUSFS settings | [07](docs/07-root-banking.md) |
-| VoLTE | [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte) (done, in use) | | [05](docs/05-volte.md) |
+| VoLTE | [addons/volte/](addons/volte/README.en.md) (done, in use) | | [05](docs/05-volte.md) |
 
 ### Documents (in Korean)
 

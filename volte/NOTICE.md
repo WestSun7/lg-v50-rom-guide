@@ -12,7 +12,7 @@ The VoLTE zips and the patch in `volte/` are under the Apache License 2.0; the f
 
 ## 여기서 바꾼 것 / Changes made here (2026-12)
 
-소스와 바뀐 파일 목록은 [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte)에 있고, zip은 태그 `a17.4`로 만들었습니다. The source and the list of changed files are in [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte); the zips are built from tag `a17.4`.
+소스와 바뀐 파일 목록은 [addons/volte/](../addons/volte)에 있고, zip은 `a17.4` 기준으로 만들었습니다. The source and the list of changed files are in [addons/volte/](../addons/volte); the zips are built from `a17.4`.
 
 1. `0001`: Android 17 telephony API에 맞춤 / match the Android 17 telephony API
 2. `0002`: Soong만으로 전체 빌드 / build everything from Soong
