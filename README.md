@@ -2,18 +2,20 @@
 
 **한국어** | [English](README.en.md)
 
-LG V50 ThinQ(`flashlmdd`)에서 LineageOS 24.0을 쓰는 데 필요한 추가 기능 zip(VoLTE·지문·카메라 무음·5G 로고 LED 끄기)과 설치 방법, 커널 정보, 그리고 다음 버전을 만들 AI와 개발자를 위한 기술 문서를 한곳에 모은 저장소입니다. 기준일은 2027-01-02입니다.
+LG V50 ThinQ(`flashlmdd`)에서 LineageOS 24.0을 쓰는 데 필요한 추가 기능 zip(VoLTE·지문·카메라 무음·5G 로고 LED 끄기), 커널([PityKernel v1.5-fork.2](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.2)) 연계 부트로더 경고 제거 방법, 그리고 다음 버전을 만들 AI와 개발자를 위한 기술 문서를 한곳에 모은 저장소입니다. 기준일은 2027-01-02입니다.
 
 ## 한눈에 보는 다운로드 (Releases)
 
-모든 설치 zip과 패치 도구는 **[최신 통합 릴리스(Releases)](https://github.com/WestSun7/lg-v50-rom-guide/releases/latest)**에서 한 번에 내려받을 수 있습니다.
+추가 기능 zip은 **[최신 통합 릴리스(Releases)](https://github.com/WestSun7/lg-v50-rom-guide/releases/latest)**에서, 커널은 **[PityKernel 포크 Releases](https://github.com/WestSun7/PityKernel/releases/latest)**에서 내려받을 수 있습니다.
 
 | 기능 | 설치 파일 (Releases) | 설치 방식 | 루팅 | 원복 / 제거 |
 |---|---|---|---|---|
 | **VoLTE** (통화·문자·MMS) | `v50-volte-los24-a17.4-install.zip` | 리커버리 `adb sideload` | 불필요 | `v50-volte-los24-a17.4-uninstall.zip` |
 | **지문 인식** | `v50-fingerprint-fp2-install.zip` | 리커버리 `adb sideload` | 불필요 | `v50-fingerprint-fp2-uninstall.zip` |
+| **커널** (KernelSU-Next · EROFS · 부트로더 경고 제거 지원) | [`PityKernel-v1.5-fork.2-flashlmdd-LineageOS-24.0.zip`](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.2) | 리커버리 `adb sideload` | 포함 | `fastboot flash boot_a/b` 원본 `boot.img` |
 | **카메라·스크린샷 무음** | `V50-camera-screenshot-mute-v1.0.zip` | KernelSU Manager 모듈 | 필요 | 모듈 끄기/삭제 후 재부팅 |
 | **뒷면 5G 로고 불 끄기** | `V50-5G-logo-light-off-v1.0.zip` | KernelSU Manager 모듈 | 필요 | 모듈 끄기/삭제 후 재부팅 |
+| **부트로더 주황 경고 제거** (5초 대기 생략) | 별도 모듈 불필요 (`PityKernel v1.5-fork.2` 커널 내장) | 커널 설치 후 `ftm` 1회 설정 ([6번](#6-부트로더-주황-경고5초-대기-제거-선택-pitykernel-v15-fork2-연계)) | 1회 설정 시 필요 | `ftm` 오프셋 `12288` 0 초기화 |
 
 > **참고:** VoLTE와 지문 zip은 ROM을 업데이트하면 지워지므로 업데이트 뒤 다시 설치해야 합니다.
 
@@ -63,13 +65,25 @@ ROM에 빠져 있는 지문 인식을 추가하는 리커버리용 zip입니다.
 
 ---
 
-## 3. 커널 설치 (선택, 루팅 포함)
+## 3. 커널 설치 (선택, 루팅·부트로더 경고 제거 지원 포함)
 
-[PityKernel 포크](https://github.com/WestSun7/PityKernel)는 Pipe(pipecitooficial)님의 PityKernel v1.5를 바탕으로, 설치 zip에서 파일이 빠지는 문제를 고치고 Manager 앱에 영어와 한국어를 더한 비공식 버전입니다. VoLTE와 지문에는 필요 없지만, 아래 4~5번 KernelSU 모듈을 쓰려면 루팅된 커널이 필요합니다.
+[PityKernel 포크](https://github.com/WestSun7/PityKernel)는 Pipe(pipecitooficial)님의 PityKernel v1.5를 바탕으로, 설치 zip에서 파일이 빠지는 문제를 고치고 Manager 앱에 영어와 한국어를 더했으며, `v1.5-fork.2`부터는 **FTM `QEM=1` 부트로더 주황 경고 제거를 커널에서 직접 지원**하는 비공식 버전입니다. VoLTE와 지문에는 필요 없지만, 아래 4~5번 KernelSU 모듈이나 6번 부트로더 경고 제거를 쓰려면 설치해야 합니다.
 
 | 버전 | 상태 |
 |---|---|
+| **[v1.5-fork.2](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.2) (권장)** | `v1.5-fork.1`의 모든 기능 + **FTM `QEM=1` 부트로더 경고 제거 커널 내장** (`smem.c`, `devices_lge.c`, `cmdline.c` 패치로 별도 모듈 없이 USB/LTE/VoLTE 정상). **V50 한 대에서 확인함** (2027-01-02): 부팅, `SMEM_ID_VENDOR0` 초기화, USB ADB, KT LTE 데이터·IMS 연결 |
 | [v1.5-fork.1](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.1) | EROFS가 켜져 있음. **V50 한 대에서 확인함** (2027-01-01): 부팅, 앱 자동 설치, VoLTE 발신 통화와 문자, 지문 |
+
+### 커널 설치 순서
+
+1. ROM 원본 `boot.img`를 PC에 미리 보관 (되돌릴 때 필요)
+2. [PityKernel v1.5-fork.2 릴리스](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.2)에서 `PityKernel-v1.5-fork.2-flashlmdd-LineageOS-24.0.zip` 내려받기
+3. PC에서 실행:
+   ```bash
+   adb reboot sideload
+   adb sideload PityKernel-v1.5-fork.2-flashlmdd-LineageOS-24.0.zip
+   ```
+4. 재부팅 후 잠금 해제하면 약 1분 뒤 KernelSU-Next와 PityKernel Manager가 자동 설치됨 (`v1.5-fork.1` 위에도 그대로 설치 가능)
 
 ---
 
@@ -90,6 +104,45 @@ ROM에 빠져 있는 지문 인식을 추가하는 리커버리용 zip입니다.
 - **파일:** [최신 통합 릴리스](https://github.com/WestSun7/lg-v50-rom-guide/releases/latest) 또는 [lightoff 릴리스](https://github.com/WestSun7/lg-v50-rom-guide/releases/tag/lightoff)의 `V50-5G-logo-light-off-v1.0.zip` ([소스 및 설명](addons/logo-light-off/README.md))
 - **설치:** KernelSU Manager → **모듈** → **설치** → `V50-5G-logo-light-off-v1.0.zip` 선택 후 재부팅
 - **원복:** KernelSU Manager에서 모듈을 끄거나 삭제하고 재부팅
+
+---
+
+## 6. 부트로더 주황 경고(5초 대기) 제거 (선택, `PityKernel v1.5-fork.2` 연계)
+
+부팅할 때 뜨는 `"Your device software cannot be checked for corruption"` 주황색 경고 화면과 5초 대기를 건너뜁니다.
+[`PityKernel v1.5-fork.2`](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.2) 커널이 `ftm` `QEM=1`의 부작용 3가지(`SMEM_ID_VENDOR0` 모뎀 QEM 플래그, 커널 부트모드, `/proc/cmdline`의 `qem_56k`)를 부팅 초기에 직접 처리하므로 **별도 KernelSU 모듈이 필요 없습니다.**
+
+### 전제 조건
+- **반드시 [`PityKernel v1.5-fork.2`](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.2) 이상이 설치되어 있어야 합니다.** 패치되지 않은 커널에서 아래 명령을 실행하면 USB가 `factory` 모드로 바뀌고 LTE 망 등록이 막힙니다.
+
+### 적용 순서 (최초 1회)
+
+1. 3번 안내에 따라 **`PityKernel v1.5-fork.2`** 를 설치하고 정상 부팅 확인
+2. `ftm` 파티션 백업 (권장):
+   ```bash
+   adb shell su -c "dd if=/dev/block/by-name/ftm of=/sdcard/ftm_backup.img bs=4096"
+   ```
+3. `ftm` 오프셋 `12288`(`0x3000`)을 `0x01`로 1회 설정 후 재부팅:
+   ```bash
+   adb shell su -c "printf '\001' | dd of=/dev/block/by-name/ftm bs=1 seek=12288 count=1 conv=notrunc && sync"
+   adb reboot
+   ```
+4. 부팅 후 정상 적용 확인 (선택):
+   ```bash
+   adb shell su -c "dmesg | grep -E 'ignoring qem_56k|cleared LGE SMEM_ID_VENDOR0|BOOTMOD:'"
+   ```
+   `cleared LGE SMEM_ID_VENDOR0 qem (1 -> 0, sz=28)` 와 `->A_N` 이 보이면 정상입니다.
+
+### 끄기 / 원복 (ROM 업데이트·다른 커널 설치 전 필수)
+
+```bash
+adb shell su -c "dd if=/dev/zero of=/dev/block/by-name/ftm bs=1 seek=12288 count=1 conv=notrunc && sync"
+adb reboot
+```
+
+> **주의사항:**
+> - **LineageOS OTA/업데이트나 패치 없는 순정 커널(`boot.img`)을 올리기 전에 반드시 위 끄기 명령으로 `ftm`을 `0`으로 원복하세요.** 원복하지 않고 패치 없는 커널로 부팅하면 USB가 `factory` 모드로 바뀌고 LTE가 잡히지 않습니다(그럴 경우 `PityKernel v1.5-fork.2`를 다시 플래싱하거나 리커버리/루트에서 위 끄기 명령을 실행하면 바로 복구됩니다).
+> - `QEM=1` 상태에서는 전원이 꺼진 채 충전기를 꽂으면 충전 애니메이션 대신 바로 안드로이드로 부팅되며, 부트로더가 항상 `boot_a` 슬롯을 부팅합니다(LG `LinuxLoader.efi` 동작 특성).
 
 ---
 
@@ -116,22 +169,23 @@ ROM에 빠져 있는 지문 인식을 추가하는 리커버리용 zip입니다.
 | 구글 앱 | MindTheGapps 17.0.0은 이 ROM에서 문제가 있음 (아래). NikGapps core 사용 중 |
 | 지문 등록과 잠금 해제 | 됨. 재부팅한 뒤에도 됨 |
 | 카메라·스크린샷 무음 / 뒷면 5G 로고 LED 끄기 | 됨 (`v50_camera_mute`, `v50_logo_light_off`) |
+| 부트로더 언락 주황 경고(5초 대기) 제거 | 됨 ([PityKernel v1.5-fork.2](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.2) 커널 내장 + `ftm` `QEM=1` 1회 설정, 모듈 불필요, USB·KT LTE·IMS 정상) |
 | 은행 앱 | 안 됨. 시험한 4개가 모두 루팅 안내를 띄우고 꺼짐. 아직 해결하지 못함 |
 | 블루투스 통화 | 확인한 기록 없음 |
 
-시험 환경: LM-V500N, [LineageOS 24.0 비공식 2026-12-30 핫픽스](https://xdaforums.com/t/rom-unofficial-17-flashlmdd-lineageos-24-0-hotfix-2026-12-30-lg-v50-thinq-5g.4815583/)(pipecitooficial, Android 17), [PityKernel v1.5-fork.1](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.1)(`4.14.357-openela-PityKernel+`, NikGapps core와 함께), KernelSU-Next, VoLTE 앱 a17.4, 지문 fp2, 카메라 무음 v1.0, 5G 로고 불 끄기 v1.0. 자세한 값은 [addons/volte/README.md](addons/volte/README.md#시험-환경)에 있습니다.
+시험 환경: LM-V500N, [LineageOS 24.0 비공식 2026-12-30 핫픽스](https://xdaforums.com/t/rom-unofficial-17-flashlmdd-lineageos-24-0-hotfix-2026-12-30-lg-v50-thinq-5g.4815583/)(pipecitooficial, Android 17), [PityKernel v1.5-fork.2](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.2)(`4.14.357-openela-PityKernel+`, NikGapps core와 함께), KernelSU-Next, VoLTE 앱 a17.4, 지문 fp2, 카메라 무음 v1.0, 5G 로고 불 끄기 v1.0. 자세한 값은 [addons/volte/README.md](addons/volte/README.md#시험-환경)에 있습니다.
 
 ## 알려진 문제
 
 ROM과 커널을 만들고 고쳐 온 개발자들 덕분에 V50에서 Android 17을 쓸 수 있습니다. 아래는 2026-12-30 ROM과 PityKernel v1.4에서 겪은 것입니다.
 
-- **MindTheGapps 17.0.0을 넣으면 초기 설정이 멈출 수 있습니다.** 커널에 EROFS가 꺼져 있어 Play 서비스가 빠집니다. PityKernel v1.5와 v1.5-fork.1에서는 켜졌지만, MindTheGapps가 되는지는 시험하지 않았습니다.
+- **MindTheGapps 17.0.0을 넣으면 초기 설정이 멈출 수 있습니다.** 커널에 EROFS가 꺼져 있어 Play 서비스가 빠집니다. PityKernel v1.5와 포크(`v1.5-fork.1`, `v1.5-fork.2`)에서는 켜졌지만, MindTheGapps가 되는지는 시험하지 않았습니다.
 - **PityKernel v1.4 zip을 설치해도 매니저 앱이 안 보일 수 있습니다.** `/data`에 넣는 파일이 저장되지 않습니다. 포크에서 고쳤습니다.
 - **PityKernel v1.4에서 KernelSU 모듈이 부팅 때 실행되지 않습니다.** v1.5와 포크에서 고쳐졌습니다.
 - **신호 막대가 1칸으로만 보입니다.** 표시만 그렇고 실제 신호는 좋았습니다.
-- **부팅이 가끔 약 19초 길어집니다.** 대략 두 번에 한 번꼴이며 v1.4와 이전 포크에서 같았습니다.
+- **부팅이 가끔 약 19초 길어집니다.** 대략 두 번에 한 번꼴이며 v1.4와 포크에서 같았습니다.
 - **부팅 뒤 가끔 3G에 붙습니다.** 그동안 VoLTE가 안 되며, 비행기 모드를 켰다 끄면 풀렸습니다.
-- **부트로더 언락 주황 경고(5초 대기)는 현재 제거 불가합니다.** `abl_a`와 `raw_resources_a`는 각각 XBL·RSA-2048 서명이 걸려 있어 수정할 수 없고, `ftm` QEM=1 우회는 경고는 건너뛰지만 부트로더가 모뎀 공유 메모리(SMEM `ID_VENDOR0`)에 QEM 플래그를 기록해 KT LTE 망 등록이 `OUT_OF_SERVICE`로 막힙니다.
+- **부트로더 언락 주황 경고(5초 대기) 제거는 `PityKernel v1.5-fork.2`와 함께 써야 합니다.** 순정 커널에서 `ftm` QEM=1만 켜면 부트로더가 SMEM(`ID_VENDOR0`)에 `qem=1`을 기록해 LTE가 막히고 USB가 `factory` 모드로 바뀝니다. `PityKernel v1.5-fork.2`는 이를 커널에서 직접 해결합니다([6번 참고](#6-부트로더-주황-경고5초-대기-제거-선택-pitykernel-v15-fork2-연계)).
 
 원인과 확인 방법은 [09 기성 ROM에서 겪은 문제](docs/09-known-issues.md)에 있습니다.
 

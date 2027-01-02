@@ -10,6 +10,7 @@
 | [신호 막대 1칸](#신호-막대-1칸) | ROM 문제. 고치지 않고 둠 |
 | [부팅 뒤 3G에 붙음](#부팅-뒤-3g에-붙음) | 원인 모름. 비행기 모드로 풀림 |
 | [부팅이 약 19초 길어짐](#부팅이-약-19초-길어짐) | 서명이 안 맞는 이유는 모름. 지금까지 다른 영향 없음 |
+| [부트로더 언락 주황 경고 (5초 대기)](#부트로더-언락-주황-경고-5초-대기) | [PityKernel v1.5-fork.2](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.2) 커널 패치 + `ftm` `QEM=1`로 해결됨 |
 
 ## EROFS와 MindTheGapps
 
@@ -52,3 +53,16 @@
 
 - 증상: 대략 두 번에 한 번꼴로 부팅이 약 19초 길어집니다. PityKernel v1.4와 v1.4-fork.1에서 같았습니다.
 - 원인: 안드로이드(`odsign`)가 컴파일해 둔 ART 파일의 서명이 맞지 않는다며 지우고, 다음 부팅에서 다시 컴파일합니다. 서명이 왜 안 맞는지는 모릅니다.
+
+## 부트로더 언락 주황 경고 (5초 대기)
+
+- 증상: 부트로더가 언락된 V50은 부팅할 때마다 주황 경고 화면(`Your device software cannot be checked for corruption`)과 5초 대기가 뜹니다.
+- 원인 (`abl_a` / `raw_resources_a` 역분석 **[실기기, 2027-01-02]**):
+  - `abl_a`(`LinuxLoader.efi`)는 Qualcomm Secure Boot(XBL) 서명이 걸려 있고, `raw_resources_a`에도 오프셋 `0x48c384`에 256바이트 RSA-2048 서명이 걸려 있어 직접 수정할 수 없습니다(`raw_resources_a` 서명이 깨지면 오히려 10초 대기의 텍스트 경고로 폴백).
+  - `LinuxLoader.efi`가 주황 경고를 건너뛰는 유일한 분기는 `ftm` 파티션 item #3(오프셋 `12288` = `0x3000`)이 `0x01`(`QEM=1`)일 때입니다.
+  - 그러나 `QEM=1`만 켜면 부트로더가 커널 cmdline에 `androidboot.mode=qem_56k`를 붙여 USB가 `factory` 모드로 전환되고, Qualcomm 공유 메모리 `SMEM_ID_VENDOR0`(item `135`)의 `+0x0c`에 `qem=1`을 기록해 모뎀(MPSS)이 `OUT_OF_SERVICE`로 LTE 망 등록이 막힙니다.
+- 해결 ([PityKernel v1.5-fork.2](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.2) **[실기기, 2027-01-02]**):
+  - `drivers/soc/qcom/smem.c` (`qcom_smem_probe`): 모뎀 기동 약 30초 전(`t ≈ 0.16s`)에 `SMEM_ID_VENDOR0[+0x0c]`(`qem`)을 `1 → 0`으로 초기화.
+  - `drivers/soc/qcom/lge/devices_lge.c` (`lge_boot_mode_init`): `androidboot.mode=qem_56k`를 무시해 커널과 충전 드라이버가 일반 모드(`A_N`) 유지.
+  - `fs/proc/cmdline.c` (`proc_command_line_init`): `/proc/cmdline`에서 `androidboot.mode=qem_56k`를 제거해 Android `init`이 `ro.bootmode=unknown`과 정상 USB/ADB 유지(별도 KernelSU 모듈 불필요).
+- 주의: ROM 업데이트나 패치 없는 순정 커널을 올리기 전에 반드시 `dd if=/dev/zero of=/dev/block/by-name/ftm bs=1 seek=12288 count=1 conv=notrunc && sync`로 `ftm`을 원복해야 합니다.

@@ -10,10 +10,10 @@
 |---|---|
 | 기기 | LM-V500N |
 | ROM | pipecitooficial의 LineageOS 24.0, 2026-12-30 빌드 (XDA 스레드 4815583). 부팅됨 |
-| 커널 | [PityKernel 포크](https://github.com/WestSun7/PityKernel) [v1.5-fork.1](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.1) (4.14.357, EROFS 켜짐), KernelSU-Next 3.4.2. 부팅, 앱 자동 설치, 부팅 때 `ksud`와 튜닝 스크립트 실행 확인. 이 커널에서 VoLTE 발신 통화(양쪽 소리)와 문자 송수신, 지문 됨. 걸려 온 통화와 블루투스는 이 커널에서 시험 전. 2026-12-31에는 v1.4-fork.1로 시험했고, 그 릴리스는 2027-01-01에 삭제해 내려받을 수 없음 |
+| 커널 | [PityKernel 포크](https://github.com/WestSun7/PityKernel) [v1.5-fork.2](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.2) (4.14.357, EROFS 켜짐, FTM `QEM=1` 부트로더 경고 제거 커널 내장), KernelSU-Next 3.4.2. `v1.5-fork.2` `boot.img` 직접 플래싱 + `ftm` `QEM=1` + 별도 부트로더 경고 모듈 없는 상태에서 부팅, `SMEM_ID_VENDOR0` 초기화, USB ADB, KT LTE 데이터(`1.1.1.1` ping) 및 `ims.ktfwing.com` PDN 연결 확인 [실기기, 2027-01-02]. 앱 자동 설치, `ksud`·튜닝 스크립트 자동 실행, VoLTE 발신 통화(양쪽 소리)·문자·지문은 [v1.5-fork.1](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.1)에서 확인(2027-01-01). 걸려 온 통화와 블루투스는 시험 전 |
 | VoLTE | [addons/volte/](../addons/volte/README.md) a17.4 ([설치 방법](../addons/volte/README.md#설치)). KT 알뜰폰 LTE에서 통화, 문자, MMS 됨. 시험 항목과 남은 문제는 `addons/volte/README.md`가 기준 |
 | 지문 | [addons/fingerprint/](../addons/fingerprint/README.md) fp2. 등록과 잠금 해제 됨, 재부팅 뒤에도 됨. ROM을 업데이트하면 다시 설치. 시험 항목은 `addons/fingerprint/README.md`가 기준 |
-| 추가 KernelSU 모듈 | [addons/](../addons) — `v50_camera_mute` v1.0(카메라·스크린샷 무음), `v50_logo_light_off` v1.0(뒷면 5G 로고 LED 끄기). 부트로더 주황 경고 제거(`ftm` QEM=1)는 경고는 건너뛰나 모뎀(SMEM `ID_VENDOR0`)이 `OUT_OF_SERVICE`로 LTE 망 등록이 막혀 원복·폐기함 [실기기, 2027-01-02] |
+| 추가 KernelSU 모듈 | [addons/](../addons) — `v50_camera_mute` v1.0(카메라·스크린샷 무음), `v50_logo_light_off` v1.0(뒷면 5G 로고 LED 끄기). 부트로더 주황 경고 제거(`ftm` `QEM=1`)는 `PityKernel v1.5-fork.2` 커널 패치로 해결되어 별도 모듈 없이 사용 중 [실기기, 2027-01-02] |
 | 구글 앱 | NikGapps core |
 | 은행 앱 | 안 됨. 시험한 4개가 모두 루팅 안내를 띄우고 꺼짐. 미해결 |
 
