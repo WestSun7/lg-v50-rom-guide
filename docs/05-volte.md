@@ -66,7 +66,7 @@ trace(`content://org.joan.ims.state/trace`)에서 볼 것: `app PRACK reply=200`
 [v50-ims.xml](../manifests/v50-ims.xml)을 `.repo/local_manifests/`에 넣고 sync하면 소스가 `vendor/lge/joan-ims`에 받아집니다. 그다음 기기 트리에 앱을 넣는 줄을 더합니다.
 
 ```bash
-<이 저장소>/volte/apply.sh <LineageOS 소스>
+<이 저장소>/addons/volte/rom-integration/apply.sh <LineageOS 소스>
 ```
 
 패치가 충돌하면 `device/lge/flashlmdd/device.mk`에 이 줄만 넣습니다.

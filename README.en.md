@@ -40,7 +40,7 @@ Recovery zip that makes LTE calls, SMS and MMS work on an LM-V500N running Linea
 4. Open **joan IMS**, allow its permissions (microphone above all), then toggle airplane mode on and off.
 5. If LTE does not appear in the status bar, toggle airplane mode once more.
 
-- More details: [Full install steps](addons/volte/README.en.md#install) · [Symptom troubleshooting](volte/los24-addon/INSTALL.en.md) · [How it was solved](volte/los24-addon/README.en.md#how-it-was-solved)
+- More details: [Full install steps](addons/volte/README.en.md#install) · [Symptom troubleshooting](addons/volte/TROUBLESHOOTING.en.md) · [How it was solved](addons/volte/README.en.md#how-it-was-solved)
 
 ---
 
@@ -154,7 +154,7 @@ adb reboot
 | See the VoLTE source and test results | [addons/volte/](addons/volte/README.en.md) |
 | See the fingerprint source and test results | [addons/fingerprint/](addons/fingerprint/README.en.md) |
 | See KernelSU add-on sources | [addons/](addons) (`camera-mute`, `logo-light-off`) |
-| See how VoLTE was solved | [How it was solved](volte/los24-addon/README.en.md#how-it-was-solved) |
+| See how VoLTE was solved | [How it was solved](addons/volte/README.en.md#how-it-was-solved) |
 | Hand ROM or kernel work to an AI | Paste [the prompt below](#handing-work-to-an-ai) |
 
 ## What works now
@@ -219,8 +219,10 @@ Our own ROM and kernel builds are **paused** and have never been booted. The pla
 | [08 Moving to a new version](docs/08-new-version.md) | What to check first for 24.2 or 25 |
 | [09 Known issues](docs/09-known-issues.md) | Problems met on the ROM and kernel in use |
 
-Files used for building are in [manifests/](manifests), [scripts/](scripts), [volte/](volte), and KernelSU add-on sources are in [addons/](addons).
+Files used for building are in [manifests/](manifests) and [scripts/](scripts); all add-on sources and VoLTE ROM integration patches are in [addons/](addons).
 
-## Notice
+## License & Notice
 
-You flash at your own risk. This is unofficial and not affiliated with LG, LineageOS or any carrier. Linked projects have their own licences. Credits and licence for the VoLTE files are in [NOTICE](volte/NOTICE.md).
+Documentation, scripts, manifests, and all add-on sources under `addons/` in this repository are licensed under the **[Apache License 2.0](LICENSE)**. Full per-component credits, upstream references, and modification notices are in **[NOTICE.md](NOTICE.md)**.
+
+You flash at your own risk. This is an unofficial project not affiliated with LG, Qualcomm, Goodix, LineageOS, or any carrier. Linked external projects (such as [PityKernel](https://github.com/WestSun7/PityKernel) — GPL-2.0/GPL-3.0) carry their own licences.

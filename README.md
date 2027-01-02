@@ -40,7 +40,7 @@ LineageOS 24.0을 쓰는 LM-V500N에서 LTE 통화, 문자, 사진 문자(MMS)�
 4. 부팅 후 **joan IMS** 앱을 열어 권한 허용(특히 마이크), 비행기 모드를 켰다 끄기
 5. 상태바에 LTE가 안 보이면 비행기 모드를 한 번 더 켰다 끄기
 
-- 자세한 안내: [VoLTE 상세 설치·시험 결과](addons/volte/README.md#설치) · [증상별 대처](volte/los24-addon/INSTALL.md) · [해결 과정](volte/los24-addon/README.md#어떻게-해결했나)
+- 자세한 안내: [VoLTE 상세 설치·시험 결과](addons/volte/README.md#설치) · [증상별 대처](addons/volte/TROUBLESHOOTING.md) · [해결 과정](addons/volte/README.md#어떻게-해결했나)
 
 ---
 
@@ -154,7 +154,7 @@ adb reboot
 | VoLTE 소스와 시험 결과 보기 | [addons/volte/](addons/volte/README.md) |
 | 지문 소스와 시험 결과 보기 | [addons/fingerprint/](addons/fingerprint/README.md) |
 | KernelSU 추가 모듈 소스 보기 | [addons/](addons) (`camera-mute`, `logo-light-off`) |
-| VoLTE를 어떻게 해결했는지 보기 | [해결 과정](volte/los24-addon/README.md#어떻게-해결했나) |
+| VoLTE를 어떻게 해결했는지 보기 | [해결 과정](addons/volte/README.md#어떻게-해결했나) |
 | AI에게 ROM이나 커널 작업 맡기기 | [아래 문장](#ai에게-맡길-때)을 붙여 넣으세요 |
 
 ## 지금 되는 것
@@ -219,8 +219,10 @@ ROM과 커널을 만들고 고쳐 온 개발자들 덕분에 V50에서 Android 1
 | [08 새 버전으로 올릴 때](docs/08-new-version.md) | 24.2, 25에서 먼저 볼 것 |
 | [09 알려진 문제](docs/09-known-issues.md) | 지금 쓰는 ROM과 커널에서 겪은 문제 |
 
-빌드에 쓰는 파일은 [manifests/](manifests), [scripts/](scripts), [volte/](volte), 추가 모듈 소스는 [addons/](addons)에 있습니다.
+빌드에 쓰는 파일은 [manifests/](manifests), [scripts/](scripts)에, 모든 추가 기능 소스와 VoLTE ROM 통합 패치는 [addons/](addons)에 있습니다.
 
-## 알림
+## 라이선스 및 알림
 
-플래시의 책임은 직접 하는 사람에게 있습니다. LG, LineageOS, 통신사와 관련 없는 비공식 문서입니다. 링크한 프로젝트에는 각자의 라이선스가 적용됩니다. VoLTE 파일의 출처와 라이선스는 [NOTICE](volte/NOTICE.md)에 있습니다.
+이 저장소의 문서, 스크립트, 추가 기능 소스(`addons/`)는 **[Apache License 2.0](LICENSE)**을 따릅니다. 구성 요소별 상세 출처와 변경 내역은 **[NOTICE.md](NOTICE.md)**에 정리되어 있습니다.
+
+플래시의 책임은 직접 하는 사람에게 있습니다. LG, Qualcomm, Goodix, LineageOS, 통신사와 관련 없는 비공식 프로젝트이며, 외부 링크 프로젝트(예: [PityKernel](https://github.com/WestSun7/PityKernel) — GPL-2.0/GPL-3.0)에는 각 저장소의 라이선스가 적용됩니다.

@@ -14,3 +14,7 @@
 1. KernelSU Manager 앱 → **모듈** → **설치** → `V50-5G-logo-light-off-v1.0.zip` 선택
 2. 재부팅
 3. 원복하려면 KernelSU Manager에서 모듈을 비활성화하거나 삭제하고 재부팅합니다.
+
+## 라이선스
+
+[Apache License 2.0](../../LICENSE) ([NOTICE.md](../../NOTICE.md)).

@@ -72,7 +72,7 @@ adb shell content query --uri content://org.joan.ims.state
 - If the status bar shows 3G or H, turn airplane mode on and off. This happened once after a reboot, and that fixed it.
 - Check that the preferred network type is LTE and that **joan IMS** has all its permissions.
 - If you urgently need to call on KT, set the preferred network type to 3G. Calls worked over 3G on the tested line.
-- [INSTALL.md](https://github.com/WestSun7/lg-v50-rom-guide/blob/main/volte/los24-addon/INSTALL.md) (Korean) lists what to try for each symptom.
+- [TROUBLESHOOTING.en.md](TROUBLESHOOTING.en.md) lists what to try for each symptom.
 
 ### After a ROM update
 
@@ -178,12 +178,33 @@ The a17.4 zips in the release were built from `a17.4` and the source is now merg
 
 ### Inside a ROM
 
-Put this repository at `vendor/lge/joan-ims/` and add one line to the device makefile. A full ROM built this way has not been tested on a phone.
+Put this folder (`addons/volte/`) at `vendor/lge/joan-ims/` and run `rom-integration/apply.sh` (or add one line to the device makefile). A full ROM built this way has not been tested on a phone.
 
 ```
 $(call inherit-product, vendor/lge/joan-ims/joan-ims.mk)
 ```
 
+## How it was solved
+
+Calls over LTE need an app that handles VoLTE (IMS), and LineageOS does not have LG's own — which is why LTE data worked while calls did not.
+
+1. Picked an open-source app with a record of working calls on the V50 and fixed it to compile on Android 17.
+2. Signed it with AOSP's public test key (the same key as the ROM) so it gets system permissions.
+3. Made it the default IMS app and turned VoLTE on.
+4. Packaged it as a recovery zip writing directly into the system partition so it works even without root/KernelSU modules.
+5. Fixed KT texts, hanging up, declined calls, ringback, and long-call re-registration one by one.
+
+The cause of each problem is in [docs/05-volte.md](../../docs/05-volte.md) (Korean).
+
+### Versions
+
+| Version | Changes |
+|---|---|
+| `a17.4` | Fixes missing the other side's hang-up after a registration refresh during a call |
+| `a17.3` (not published) | Fixes the other side staying connected after we hang up, declined calls showing dialling, and the missing ringback tone |
+| `a17.2` (not published) | Texts are on by default for KT. Stricter checks in the install and uninstall zips |
+| `a17.1` | First version (**none of the fixes above; please move to `a17.4`**) |
+
 ## License
 
-[Apache License 2.0](LICENSE). Upstream's licence, copyright notices and commit history are kept. This is an unofficial project, not affiliated with LG, any carrier or LineageOS.
+[Apache License 2.0](LICENSE) (full credits and change notices in [NOTICE.md](../../NOTICE.md)). Upstream's licence and copyright notices are kept. This is an unofficial project, not affiliated with LG, any carrier or LineageOS.

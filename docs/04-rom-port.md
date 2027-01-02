@@ -66,7 +66,7 @@ TheMuppets `lineage-22.2`를 씁니다. 저작권이 LG와 퀄컴에 있으므�
 ## 빌드
 
 ```bash
-<이 저장소>/volte/apply.sh "$PWD"                          # VoLTE를 넣을 때
+<이 저장소>/addons/volte/rom-integration/apply.sh "$PWD"     # VoLTE를 넣을 때
 export LINEAGE_SRC=$PWD
 <이 저장소>/scripts/build-rom.sh nothing                   # 설정 단계만 확인
 <이 저장소>/scripts/build-rom.sh bacon                     # 전체 빌드
