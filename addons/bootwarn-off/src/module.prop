@@ -1,6 +1,0 @@
-id=v50_bootwarn_off
-name=V50 부트로더 경고 제거 (QEM)
-version=1.0
-versionCode=1
-author=WestSun7
-description=FTM QEM=1로 부트로더 주황 경고 화면(5초 대기)을 건너뛸 때 ro.bootmode=qem_56k를 초기화해 USB/ADB 정상 동작을 유지합니다. 모듈을 끄거나 지우고 재부팅하면 FTM QEM 플래그가 자동으로 0으로 복구됩니다.

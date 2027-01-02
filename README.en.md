@@ -2,7 +2,7 @@
 
 [한국어](README.md) | **English**
 
-Everything we know about running LineageOS 24.0 on the LG V50 ThinQ (`flashlmdd`): all-in-one add-on downloads (VoLTE, fingerprint, camera/screenshot mute, rear 5G logo LED off, bootloader orange warning bypass), install guides, kernel info, known issues, and technical notes for the AI or developer who builds the next version. Current as of 2027-01-02.
+Everything we know about running LineageOS 24.0 on the LG V50 ThinQ (`flashlmdd`): all-in-one add-on downloads (VoLTE, fingerprint, camera/screenshot mute, rear 5G logo LED off), install guides, kernel info, known issues, and technical notes for the AI or developer who builds the next version. Current as of 2027-01-02.
 
 ## Downloads at a glance (Releases)
 
@@ -14,9 +14,8 @@ All add-on zips and helper tools are bundled in the **[Latest all-in-one Release
 | **Fingerprint** | `v50-fingerprint-fp2-install.zip` | Recovery `adb sideload` | Not needed | `v50-fingerprint-fp2-uninstall.zip` |
 | **Camera & screenshot mute** | `V50-camera-screenshot-mute-v1.0.zip` | KernelSU Manager module | Needed | Disable/remove module & reboot |
 | **Rear 5G logo LED off** | `V50-5G-logo-light-off-v1.0.zip` | KernelSU Manager module | Needed | Disable/remove module & reboot |
-| **Bootloader orange warning off** | `V50-bootwarn-off-v1.0.zip` + `patch_boot_qem.py` | KernelSU module + 1-byte `boot_a` patch | Needed | Disable/remove module or `restore.ps1` |
 
-> **Note:** A ROM update removes both the VoLTE and fingerprint add-ons, so install both again afterwards. If you update your kernel (`boot.img`) while using `bootwarn-off`, re-run `patch_boot_qem.py` on the new `boot.img`.
+> **Note:** A ROM update removes both the VoLTE and fingerprint add-ons, so install both again afterwards.
 
 ---
 
@@ -66,7 +65,7 @@ Recovery zip that adds the fingerprint support missing from the ROM. No data is 
 
 ## 3. Install the kernel (optional, includes root)
 
-The [PityKernel fork](https://github.com/WestSun7/PityKernel) is an unofficial version of PityKernel v1.5 by Pipe (pipecitooficial). It fixes the install zip losing files and adds English and Korean to the Manager app. VoLTE and fingerprint do not need it, while the KernelSU modules in sections 4–6 require a KernelSU-enabled kernel.
+The [PityKernel fork](https://github.com/WestSun7/PityKernel) is an unofficial version of PityKernel v1.5 by Pipe (pipecitooficial). It fixes the install zip losing files and adds English and Korean to the Manager app. VoLTE and fingerprint do not need it, while the KernelSU modules in sections 4–5 require a KernelSU-enabled kernel.
 
 | Version | Status |
 |---|---|
@@ -94,38 +93,6 @@ Turns off the rear 5G logo LED (`/sys/devices/virtual/lg_rgb_led/use_patterns/se
 
 ---
 
-## 6. Bootloader orange warning bypass (KernelSU module + 1-byte `boot_a` patch)
-
-Skips the **"Your device software cannot be checked for corruption. Lock the bootloader."** orange screen and 5-second pause without touching signed `abl_a` or RSA-signed `raw_resources_a`. Uses the `LinuxLoader.efi` (`0x499c`) `ftm` QEM flag (`0x3000` = `0x01`) while neutralizing side effects via a 1-byte kernel `__setup` patch (`androidboot.mode=` → `androidboot.modx=`, keeping `unified_bootmode_setup -> A_N` normal mode) and `post-fs-data.sh` (`resetprop -n ro.bootmode unknown`, preventing LG `factory` USB mode).
-
-- **Download:** `V50-bootwarn-off-v1.0.zip`, `patch_boot_qem.py`, `restore.ps1` from [Latest Release](https://github.com/WestSun7/lg-v50-rom-guide/releases/latest) or [bootwarn-off-v1.0 release](https://github.com/WestSun7/lg-v50-rom-guide/releases/tag/bootwarn-off-v1.0) ([Technical guide](addons/bootwarn-off/README.md))
-
-### Install steps (slot `_a`)
-
-1. **Back up `boot_a` and `ftm` first** (PC, PowerShell + Python 3):
-   ```powershell
-   python -c "import subprocess; open('boot_a_orig.img','wb').write(subprocess.check_output(['adb','exec-out','su','-c','dd if=/dev/block/by-name/boot_a bs=4096 2>/dev/null']))"
-   python -c "import subprocess; open('ftm_orig.img','wb').write(subprocess.check_output(['adb','exec-out','su','-c','dd if=/dev/block/by-name/ftm bs=4096 2>/dev/null']))"
-   ```
-2. **Install the KernelSU module first** (so USB does not switch to LG `factory` mode):
-   - Install `V50-bootwarn-off-v1.0.zip` in KernelSU Manager.
-3. **Apply the 1-byte patch to `boot_a` and flash**:
-   ```powershell
-   python patch_boot_qem.py boot_a_orig.img boot_a_no_qem.img
-   adb push boot_a_no_qem.img /data/local/tmp/boot_a_no_qem.img
-   "dd if=/data/local/tmp/boot_a_no_qem.img of=/dev/block/by-name/boot_a bs=4096; sync; rm -f /data/local/tmp/boot_a_no_qem.img" | adb shell su
-   ```
-4. **Reboot**:
-   - On the first boot, `post-fs-data.sh` writes `0x01` to `ftm` offset `0x3000`; the warning is skipped starting on the next boot.
-   - To skip it on the very first reboot, run before rebooting:
-     ```powershell
-     "printf '\001' | dd of=/dev/block/by-name/ftm bs=1 seek=12288 count=1 conv=notrunc; sync" | adb shell su
-     ```
-- **Caveats:** Plugging in a charger while powered off boots straight into Android instead of off-mode charging (`chargerlogo`). The QEM boot path boots `boot_a`; disable the module or run `restore.ps1` before switching to slot `_b`.
-- **Revert:** Disable or remove the module in KernelSU Manager and reboot (`ftm` automatically reverts to `0x00`), or run `restore.ps1` from PC to also restore `boot_a_orig.img`.
-
----
-
 ## Other tasks
 
 | You want to | Go to |
@@ -133,7 +100,7 @@ Skips the **"Your device software cannot be checked for corruption. Lock the boo
 | Install the ROM | Follow the steps in the [ROM developer's XDA thread](https://xdaforums.com/t/rom-unofficial-17-flashlmdd-lineageos-24-0-hotfix-2026-12-30-lg-v50-thinq-5g.4815583/), after reading the [known issues](#known-issues) |
 | See the VoLTE source and test results | [addons/volte/](addons/volte/README.en.md) |
 | See the fingerprint source and test results | [addons/fingerprint/](addons/fingerprint/README.en.md) |
-| See KernelSU add-on sources | [addons/](addons) (`camera-mute`, `logo-light-off`, `bootwarn-off`) |
+| See KernelSU add-on sources | [addons/](addons) (`camera-mute`, `logo-light-off`) |
 | See how VoLTE was solved | [How it was solved](volte/los24-addon/README.en.md#how-it-was-solved) |
 | Hand ROM or kernel work to an AI | Paste [the prompt below](#handing-work-to-an-ai) |
 
@@ -149,11 +116,10 @@ Checked on one phone (LM-V500N) with one KT MVNO line. The add-on results are wi
 | Google apps | MindTheGapps 17.0.0 has a problem on this ROM (see below); NikGapps core in use |
 | Fingerprint enrolment and unlock | Works, also after a reboot |
 | Camera/screenshot mute & 5G logo LED off | Work (`v50_camera_mute`, `v50_logo_light_off`) |
-| Bootloader orange warning bypass | Works (`v50_bootwarn_off` + `patch_boot_qem.py`); verified `A_N` normal bootmode and normal USB/ADB |
 | Banking apps | Do not work. All four we tried showed a rooting message and closed. Not solved yet |
 | Bluetooth calls | No record |
 
-Test setup: LM-V500N, [unofficial LineageOS 24.0, 2026-12-30 hotfix](https://xdaforums.com/t/rom-unofficial-17-flashlmdd-lineageos-24-0-hotfix-2026-12-30-lg-v50-thinq-5g.4815583/) by pipecitooficial (Android 17), [PityKernel v1.5-fork.1](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.1) (`4.14.357-openela-PityKernel+`, with NikGapps core), KernelSU-Next, VoLTE app a17.4, fingerprint fp2, camera mute v1.0, 5G logo LED off v1.0, bootloader warning off v1.0. The full list is in [addons/volte/README.en.md](addons/volte/README.en.md).
+Test setup: LM-V500N, [unofficial LineageOS 24.0, 2026-12-30 hotfix](https://xdaforums.com/t/rom-unofficial-17-flashlmdd-lineageos-24-0-hotfix-2026-12-30-lg-v50-thinq-5g.4815583/) by pipecitooficial (Android 17), [PityKernel v1.5-fork.1](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.1) (`4.14.357-openela-PityKernel+`, with NikGapps core), KernelSU-Next, VoLTE app a17.4, fingerprint fp2, camera mute v1.0, 5G logo LED off v1.0. The full list is in [addons/volte/README.en.md](addons/volte/README.en.md).
 
 ## Known issues
 
@@ -165,6 +131,7 @@ Android 17 runs on the V50 thanks to the developers of this ROM and its kernel. 
 - **The signal icon stays at one bar.** Only the display is wrong; the real signal was good.
 - **Some boots take about 19 s longer.** Roughly every other boot, on both v1.4 and the earlier fork.
 - **The phone sometimes comes up on 3G after a boot.** VoLTE does not work until it returns to LTE. Turning airplane mode on and off fixed it.
+- **The unlocked-bootloader orange warning (5 s pause) cannot currently be removed cleanly.** `abl_a` and `raw_resources_a` are cryptographically signed, and while setting `ftm` QEM=1 skips the warning in `LinuxLoader.efi`, it writes `qem=1` into SMEM `ID_VENDOR0` which leaves the Qualcomm modem `OUT_OF_SERVICE` (no LTE).
 
 Causes and checks are in [09 Known issues](docs/09-known-issues.md) (Korean).
 

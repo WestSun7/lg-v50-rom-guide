@@ -35,6 +35,6 @@
 
 - `docs/00-status.md`와 해당 문서를 고칩니다. ROM과 커널의 문제는 `docs/09-known-issues.md`에 적습니다.
 - `README.md`와 `volte/los24-addon/`의 문서는 영어판도 함께 고칩니다.
-- VoLTE·지문·카메라 무음·5G 로고 불 끄기·부트로더 경고 제거의 소스는 `addons/`에, 배포 zip은 이 저장소의 Releases에 함께 관리합니다. 증상별 대처(`volte/los24-addon/INSTALL.md`)와 KT에서 알아낸 것(`docs/05-volte.md`)도 여기에 둡니다.
+- VoLTE·지문·카메라 무음·5G 로고 불 끄기의 소스는 `addons/`에, 배포 zip은 이 저장소의 Releases에 함께 관리합니다. 증상별 대처(`volte/los24-addon/INSTALL.md`)와 KT에서 알아낸 것(`docs/05-volte.md`)도 여기에 둡니다.
 - 새 VoLTE zip을 내면 릴리스 링크와 `manifests/v50-ims.xml`의 태그를 바꿉니다.
 - 실패한 시도도 이유와 함께 남깁니다.
