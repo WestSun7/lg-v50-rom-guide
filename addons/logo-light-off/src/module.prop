@@ -1,0 +1,6 @@
+id=v50_logo_light_off
+name=V50 5G 로고 불 끄기
+version=1.0
+versionCode=1
+author=WestSun7
+description=부팅할 때 켜지는 뒷면 5G 로고 불을 끕니다. 모듈을 끄거나 지우고 재부팅하면 원래대로 돌아옵니다.

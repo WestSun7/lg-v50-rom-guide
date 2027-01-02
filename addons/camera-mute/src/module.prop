@@ -1,0 +1,6 @@
+id=v50_camera_mute
+name=V50 카메라·스크린샷 무음
+version=1.0
+versionCode=1
+author=WestSun7
+description=카메라 셔터·초점·녹화 소리와 스크린샷 소리를 없앱니다. 메타모듈이 필요 없습니다. 모듈을 끄거나 지우고 재부팅하면 원래대로 돌아옵니다.

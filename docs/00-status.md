@@ -1,10 +1,10 @@
 # 00. 현재 상태와 다음 할 일
 
-기준: 2027-01-01. 이 표가 다른 문서와 다르면 이 표가 최신입니다.
+기준: 2027-01-02. 이 표가 다른 문서와 다르면 이 표가 최신입니다.
 
 **자체 ROM과 커널 제작은 멈춘 상태입니다.** 계획은 아래에 그대로 두었습니다. 이미 나온 LineageOS 24.0이 있어 그것을 쓰고, VoLTE는 오픈소스 앱을 고쳐 추가했습니다. 기기 주인이 다시 시작하자고 할 때까지 자체 빌드를 이어서 하지 마세요.
 
-## 지금 쓰는 구성 [실기기, 2027-01-01]
+## 지금 쓰는 구성 [실기기, 2027-01-02]
 
 | 부분 | 내용 |
 |---|---|
@@ -13,6 +13,7 @@
 | 커널 | [PityKernel 포크](https://github.com/WestSun7/PityKernel) [v1.5-fork.1](https://github.com/WestSun7/PityKernel/releases/tag/v1.5-fork.1) (4.14.357, EROFS 켜짐), KernelSU-Next 3.4.2. 부팅, 앱 자동 설치, 부팅 때 `ksud`와 튜닝 스크립트 실행 확인. 이 커널에서 VoLTE 발신 통화(양쪽 소리)와 문자 송수신, 지문 됨. 걸려 온 통화와 블루투스는 이 커널에서 시험 전. 2026-12-31에는 v1.4-fork.1로 시험했고, 그 릴리스는 2027-01-01에 삭제해 내려받을 수 없음 |
 | VoLTE | [lg-v50-volte](https://github.com/WestSun7/lg-v50-volte) a17.4 ([설치 방법](https://github.com/WestSun7/lg-v50-volte#설치)). KT 알뜰폰 LTE에서 통화, 문자, MMS 됨. 시험 항목과 남은 문제는 그 저장소의 README가 기준 |
 | 지문 | [lg-v50-fingerprint](https://github.com/WestSun7/lg-v50-fingerprint) fp2. 등록과 잠금 해제 됨, 재부팅 뒤에도 됨. ROM을 업데이트하면 다시 설치. 시험 항목은 그 저장소의 README가 기준 |
+| 추가 KernelSU 모듈 | [addons/](../addons) — `v50_camera_mute` v1.0(카메라·스크린샷 무음), `v50_logo_light_off` v1.0(뒷면 5G 로고 LED 끄기), `v50_bootwarn_off` v1.0 + `patch_boot_qem.py`(FTM QEM=1 + `boot_a` 1바이트 패치로 부트로더 주황 경고 제거, 재부팅 후 `BOOTMOD -> A_N` 일반 모드·`ro.bootmode=unknown`·`sys.usb.config=adb` 확인) |
 | 구글 앱 | NikGapps core |
 | 은행 앱 | 안 됨. 시험한 4개가 모두 루팅 안내를 띄우고 꺼짐. 미해결 |
 
